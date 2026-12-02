@@ -59,8 +59,10 @@ jobs:
           unzip -q duckdb.zip && chmod +x duckdb && ./duckdb --version
       - name: Overture release
         run: |
-          REL=$(curl -sf https://stac.overturemaps.org/catalog.json | jq -r .latest)
-          test -n "$REL" && test "$REL" != null
+          # Retry: the catalog can be briefly unavailable. Stop if no release is found
+          # (a plain `test a && test b` does not stop the step under bash -e).
+          REL=$(curl -sf --retry 5 --retry-delay 30 --retry-all-errors https://stac.overturemaps.org/catalog.json | jq -r .latest || true)
+          if [ -z "$REL" ] || [ "$REL" = null ]; then echo "::error::Could not read the latest Overture release from stac.overturemaps.org"; exit 1; fi
           echo "REL=$REL" >> "$GITHUB_ENV"; echo "TAG=places-$REL" >> "$GITHUB_ENV"
           echo "Overture release $REL"
       - name: Skip if the live index is current
