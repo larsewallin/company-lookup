@@ -2,6 +2,10 @@
 
 Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is in [docs/api-v1.md](docs/api-v1.md): within v1, fields are only added. A breaking change means `/v2/`, announced here and in the README at least 6 months before v1 stops.
 
+## 2026-12-02: official sources on the company card
+
+- The lookup page's company card shows "Official sources for <country>": up to 8 registers, insolvency, credit and sanctions sources from the Trade Credit Monitor library (CC BY 4.0), with a link to the country's full list. The browser fetches them from `https://trade-credit-monitor.vercel.app/api/v1/sources/for-company`; if that does not answer, the section is not shown. The API and MCP server are unchanged.
+
 ## 2026-11-18: search ranking
 
 - Funds (GLEIF category FUND, `kind: "fund"`) now rank after every company across all sources, not only within GLEIF: a search for a ticker no longer opens with ETFs named after it.
