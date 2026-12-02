@@ -61,6 +61,9 @@
   .cov td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
   .cov td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; }
   .cov p { color: var(--muted); margin: 8px 0; }
+  .cov th { text-align: left; font-weight: 500; color: var(--muted); padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); }
+  .cov th.n { text-align: right; padding-right: 0; }
+  .cov .part { color: var(--check); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 22px; margin-top: 28px; }
   .card h2 { font-size: 20px; font-weight: 500; margin: 0; overflow-wrap: anywhere; }
   .verdict { border-radius: 6px; padding: 10px 14px; margin: 16px 0 6px; }
@@ -120,7 +123,7 @@
   </details>
 
   <footer>
-    <p>Sources so far: GLEIF (global legal entity register); national registers for the UK, France, Norway, Finland, Estonia, Czechia, Slovakia, Latvia, Poland (KRS number), Switzerland, Ireland, Israel, Singapore, Hong Kong (live companies), Taiwan, Australia, Colombia, Canada (federal corporations and Quebec), Argentina (national companies register), Chile (companies formed since 2013), Peru (SUNAT tax register), Ukraine (legal entities), India (companies and LLPs registered since 2016), the Dominican Republic (DGII taxpayer register), Ecuador (SRI RUC register), Paraguay (DNIT RUC register), Russia (tax service open data: organisations that filed accounts, with revenue), Moldova (State Register), New Caledonia (RIDET), Romania (ONRC trade register), Luxembourg (companies that filed annual accounts, with key figures), Slovenia, Cyprus (monthly open data) and Brazil (CNPJ number); US: SEC EDGAR plus the New York, Colorado, Connecticut, Texas, Oregon and Pennsylvania state registers; the EU VAT check (VIES); Wikidata (CC0); RDAP domain records. Pick a country to search its national register. More national registers are being added one at a time. Flags come from fixed written rules and are prompts to check, not findings of fraud. This is not a credit rating and is not for decisions about individuals.</p>
+    <p>Sources: national and state company registers (see Coverage above; pick a country to search its register), GLEIF (global legal entity register), the EU VAT check (VIES), Wikidata (CC0) and RDAP domain records. More registers are being added one at a time.</p>
     <p>Open source (MIT): <a href="https://github.com/larsewallin/company-lookup" target="_blank" rel="noopener">Company Lookup</a> by Lars E. Wallin. LEI data from GLEIF (CC0). Finnish data © PRH, CC BY 4.0. Norwegian data © Brønnøysund Register Centre (NLOD). Contains public sector information licensed under the Open Government Licence v3.0.</p>
     <p>Use it from Claude or ChatGPT: <a href="/connector">Company Lookup connector</a>. Operated by Latiluco, LLC · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:contact@larsewallin.com">Contact</a></p>
   </footer>
@@ -426,12 +429,25 @@
       if (!c || !c.total) return;
       var fmt = function (n) { return Number(n).toLocaleString(); };
       box.querySelector('summary').innerHTML = '';
-      box.querySelector('summary').appendChild(h('span', null, 'Coverage: ', h('b', null, fmt(c.total)), ' companies in ' + c.countries_counted + ' countries’ registers (estimate, ' + c.as_of + ')'));
-      var rows = c.sources.slice().sort(function (a, b) { return (b.count || 0) - (a.count || 0); }).map(function (x) {
-        return h('tr', null, h('td', null, cname(x.country)), h('td', null, x.name, h('span', { class: 'sub' }, x.what)), h('td', { class: 'n' }, x.count != null ? fmt(x.count) : 'not available today', x.basis === 'published' ? h('span', { class: 'sub' }, 'published figure, ' + x.as_of) : null));
+      var list = c.countries || [];
+      var scopeText = c.countries_partial != null ? ': the full register in ' + c.countries_full + ', part of it in ' + c.countries_partial : '';
+      box.querySelector('summary').appendChild(h('span', null, 'Coverage: ', h('b', null, fmt(c.total)), ' companies from ' + (list.length || c.countries_counted) + ' countries’ registers' + scopeText + ' (estimate, ' + c.as_of + ')'));
+      var counts = function (x) {
+        var src = c.sources.filter(function (s) { return s.country === x.country && s.basis === 'published'; });
+        var missing = x.count != null && c.sources.some(function (s) { return s.country === x.country && s.count == null; });
+        return h('td', { class: 'n' }, x.count != null ? fmt(x.count) : (c.sources.some(function (s) { return s.country === x.country && s.error; }) ? 'not available today' : 'not counted'), src.length ? h('span', { class: 'sub' }, 'published figure, ' + src.map(function (s) { return s.as_of; }).join(', ')) : null, missing ? h('span', { class: 'sub' }, 'some sources not available today') : null);
+      };
+      var rows = list.map(function (x) {
+        return h('tr', null,
+          h('td', null, cname(x.country), x.scope === 'partial' ? h('span', { class: 'sub part' }, 'Partial: ' + x.scope_note) : h('span', { class: 'sub' }, 'Full register')),
+          h('td', null, x.sources.map(function (n) {
+            var s = c.sources.filter(function (y) { return y.country === x.country && y.name === n; })[0];
+            return h('div', null, n, s && s.what ? h('span', { class: 'sub' }, s.what) : null);
+          })),
+          counts(x));
       });
-      body.appendChild(h('table', null, h('tbody', null, rows)));
-      body.appendChild(h('p', null, 'Searchable but not counted: ' + c.not_counted.map(function (x) { return cname(x.country) + ' (' + x.name + ')'; }).join(', ') + '.'));
+      body.appendChild(h('table', null, h('thead', null, h('tr', null, h('th', null, 'Country'), h('th', null, 'Source'), h('th', { class: 'n' }, 'Companies'))), h('tbody', null, rows)));
+      body.appendChild(h('p', null, 'Each count is the register’s own figure, asked today or taken from its published statistics (dated). Registers count different things, as noted under each source. “Not counted”: searchable, but no total is available. “Not available today”: the register did not answer just now.'));
       if (c.gleif_lei_records) body.appendChild(h('p', null, 'Worldwide: ' + fmt(c.gleif_lei_records) + ' LEI records in GLEIF, plus Wikidata. These overlap with the registers, so they are not added to the total.'));
       box.hidden = false;
     }).catch(function () { /* panel stays hidden */ });
