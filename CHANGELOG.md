@@ -2,6 +2,12 @@
 
 Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is in [docs/api-v1.md](docs/api-v1.md): within v1, fields are only added. A breaking change means `/v2/`, announced here and in the README at least 6 months before v1 stops.
 
+## 2026-12-02: coverage scope
+
+- `/v1/coverage` and `/api/coverage` gain `countries` (one entry per country with `scope`: `full` or `partial`, `scope_note`, summed `count` and `sources`), `countries_full` and `countries_partial`; each source gains `scope` and `scope_note`. Partial today: US (6 of 50 states plus SEC filers), Canada (federal and Quebec), Chile (since 2013), India (since 2016), Luxembourg and Russia (filers of accounts), Brazil and Poland (by number). No fields removed or renamed.
+- The UK is now in the count, from Companies House's published register size (5,485,994 at 30 September 2026).
+- Lookup page: the coverage panel lists each country once, marked full or partial; the footer no longer repeats the country list.
+
 ## 2026-12-02: official sources on the company card
 
 - The lookup page's company card shows "Official sources for <country>": up to 8 registers, insolvency, credit and sanctions sources from the Trade Credit Monitor library (CC BY 4.0), with a link to the country's full list. The browser fetches them from `https://trade-credit-monitor.vercel.app/api/v1/sources/for-company`; if that does not answer, the section is not shown. The API and MCP server are unchanged.

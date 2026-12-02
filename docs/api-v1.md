@@ -344,7 +344,9 @@ How many companies each source holds. No parameters.
 | --- | --- | --- |
 | `api_version` | string | `"1"` |
 | `as_of` | string | Date. |
-| *other fields* | | As `/api/coverage`: per-source counts, where each count says whether it was asked today or comes from the register's published statistics. |
+| `countries` | array | One entry per country: `country`, `scope` (`full`: the whole national register is searchable; `partial`: only part of it), `scope_note` (which part, or `null`), `count` (summed over its sources, or `null`) and `sources` (names). Added 2026-12-02. |
+| `countries_full`, `countries_partial` | number | How many countries have each scope. Added 2026-12-02. |
+| *other fields* | | As `/api/coverage`: per-source counts, where each count says whether it was asked today or comes from the register's published statistics. Each source also has `scope` and `scope_note` (added 2026-12-02). |
 
 ## GET /v1/health
 

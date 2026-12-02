@@ -232,6 +232,25 @@ test('Coverage: counts come from each source; total is summed in code; a failing
   assert.equal(c.countries_counted, 16 + PUBLISHED.length);
 });
 
+test('Coverage: one entry per country says whether the full register or only part of it is searchable', async () => {
+  const { coverage, PARTIAL } = require('../lib/coverage');
+  const f = async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '' });
+  const c = await coverage(f, {});
+  const us = c.countries.find((x) => x.country === 'US');
+  assert.equal(us.scope, 'partial');
+  assert.match(us.scope_note, /6 of 50 states/);
+  assert.ok(us.sources.includes('SEC EDGAR (overlaps the state registers)'), 'not-counted sources are listed too');
+  assert.equal(c.countries.find((x) => x.country === 'NO').scope, 'full');
+  assert.equal(c.countries.find((x) => x.country === 'PL').count, null);
+  const gb = c.countries.find((x) => x.country === 'GB');
+  assert.equal(gb.scope, 'full');
+  assert.equal(gb.count, 5485994);
+  assert.equal(new Set(c.countries.map((x) => x.country)).size, c.countries.length, 'one entry per country');
+  assert.equal(c.countries_partial, Object.keys(PARTIAL).length);
+  assert.equal(c.countries_full + c.countries_partial, c.countries.length);
+  for (const s of c.sources) assert.ok(['full', 'partial'].includes(s.scope));
+});
+
 test('ZIP over HTTP: lists entries from the tail and streams one entry by range', async () => {
   const zip = require('../lib/bulk/zip');
   const file = require('fs').readFileSync(require('path').join(__dirname, 'fixtures/sample.zip'));
