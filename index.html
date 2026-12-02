@@ -435,7 +435,7 @@
       var counts = function (x) {
         var src = c.sources.filter(function (s) { return s.country === x.country && s.basis === 'published'; });
         var missing = x.count != null && c.sources.some(function (s) { return s.country === x.country && s.count == null; });
-        return h('td', { class: 'n' }, x.count != null ? fmt(x.count) : 'not counted', src.length ? h('span', { class: 'sub' }, 'published figure, ' + src.map(function (s) { return s.as_of; }).join(', ')) : null, missing ? h('span', { class: 'sub' }, 'some sources not available today') : null);
+        return h('td', { class: 'n' }, x.count != null ? fmt(x.count) : (c.sources.some(function (s) { return s.country === x.country && s.error; }) ? 'not available today' : 'not counted'), src.length ? h('span', { class: 'sub' }, 'published figure, ' + src.map(function (s) { return s.as_of; }).join(', ')) : null, missing ? h('span', { class: 'sub' }, 'some sources not available today') : null);
       };
       var rows = list.map(function (x) {
         return h('tr', null,
@@ -447,7 +447,7 @@
           counts(x));
       });
       body.appendChild(h('table', null, h('thead', null, h('tr', null, h('th', null, 'Country'), h('th', null, 'Source'), h('th', { class: 'n' }, 'Companies'))), h('tbody', null, rows)));
-      body.appendChild(h('p', null, 'Each count is the register’s own figure, asked today or taken from its published statistics (dated). Registers count different things, as noted under each source. “Not counted”: searchable, but no total is available.'));
+      body.appendChild(h('p', null, 'Each count is the register’s own figure, asked today or taken from its published statistics (dated). Registers count different things, as noted under each source. “Not counted”: searchable, but no total is available. “Not available today”: the register did not answer just now.'));
       if (c.gleif_lei_records) body.appendChild(h('p', null, 'Worldwide: ' + fmt(c.gleif_lei_records) + ' LEI records in GLEIF, plus Wikidata. These overlap with the registers, so they are not added to the total.'));
       box.hidden = false;
     }).catch(function () { /* panel stays hidden */ });
