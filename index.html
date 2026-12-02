@@ -356,6 +356,10 @@
       c.gaps.map(function (g) { return h('li', { class: 'sub' }, g); })
     ));
 
+    // Official sources for this country, from the Trade Credit Monitor library (CC BY 4.0). Loaded after the card;
+    // if Trade Credit Monitor does not answer, the section stays hidden and nothing else changes.
+    if (id.country) card.appendChild(officialSources(id.country));
+
     card.appendChild(h('h3', null, 'Next step'));
     card.appendChild(h('p', { style: 'margin:0' }, c.next_step));
 
@@ -365,6 +369,26 @@
     ));
     card.appendChild(h('p', { class: 'sub', style: 'margin-top:14px' }, 'Checked ' + c.as_of + '. Young company: under ' + c.rules.youngCompanyMonths + ' months; new domain, name change and new lending: last ' + c.rules.recentChangeMonths + ' months.'));
     out.appendChild(card);
+  }
+
+  var TCM = 'https://trade-credit-monitor.vercel.app';
+  function officialSources(cc) {
+    var box = h('section', { hidden: '' });
+    if (!window.fetch) return box;
+    fetch(TCM + '/api/v1/sources/for-company?country=' + encodeURIComponent(cc) + '&limit=8')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.sources || !d.sources.length) return;
+        box.appendChild(h('h3', null, 'Official sources for ' + cname(cc)));
+        box.appendChild(h('p', { class: 'sub', style: 'margin:0 0 6px' }, 'Registers, insolvency notices, credit and sanctions sources to check by hand, from the Trade Credit Monitor library.'));
+        box.appendChild(h('ul', { class: 'plain' }, d.sources.map(function (s) {
+          return h('li', null, link(s.url, s.name), h('span', { class: 'sub' }, ' ' + s.category + (s.cost ? ', ' + s.cost : '') + '. ' + s.gives));
+        })));
+        box.appendChild(h('p', { class: 'sub' }, link(d.page, 'All sources for ' + cname(cc) + ' on Trade Credit Monitor')));
+        box.hidden = false;
+      })
+      .catch(function () { /* section stays hidden */ });
+    return box;
   }
 
   function download(c) {
