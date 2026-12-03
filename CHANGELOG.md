@@ -2,6 +2,12 @@
 
 Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is in [docs/api-v1.md](docs/api-v1.md): within v1, fields are only added. A breaking change means `/v2/`, announced here and in the README at least 6 months before v1 stops.
 
+## 2026-12-03: no advice on the card
+
+- `next_step` is always `null`. It used to suggest asking for accounts "before setting a limit" or a parent guarantee; the card now only reports facts. The field stays so existing apps don't break.
+- Lookup page: the "Next step" section is gone, and the verdict line no longer mentions credit or deciding ("Stop: something serious is on the record. Review the flags below." / "Check: review the flags below.").
+- Sanctions flag text: "before acting" removed.
+
 ## 2026-12-02: coverage scope
 
 - `/v1/coverage` and `/api/coverage` gain `countries` (one entry per country with `scope`: `full` or `partial`, `scope_note`, summed `count` and `sources`), `countries_full` and `countries_partial`; each source gains `scope` and `scope_note`. Partial today: US (6 of 50 states plus SEC filers), Canada (federal and Quebec), Chile (since 2013), India (since 2016), Luxembourg and Russia (filers of accounts), Brazil and Poland (by number). No fields removed or renamed.

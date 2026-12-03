@@ -887,7 +887,9 @@
             }
           },
           "next_step": {
-            "type": "string"
+            "type": "string",
+            "nullable": true,
+            "description": "Always null since 2026-12-03. Kept so existing apps don't break."
           },
           "rules": {
             "type": "object",

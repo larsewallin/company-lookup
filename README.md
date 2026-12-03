@@ -106,7 +106,7 @@ about       Wikidata: headquarters, industry, employees, listings
 sanctions   screening of the company's names and its parents (OFAC, EU, UN, UK)
 sources     every source checked, with its result
 gaps        what could not be checked, and why
-next_step   a suggested next step
+next_step   always null (kept for existing apps)
 as_of       the date of the check
 rules       the thresholds the flags used
 ```

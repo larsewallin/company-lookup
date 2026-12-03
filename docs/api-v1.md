@@ -199,7 +199,7 @@ The full company card for one id, from the national register (where one is conne
 | `presence` | object, optional | Only when places are linked: `notice` (string) and `locations` (array of [place summary](#place-summary), up to 25). Never replaces register facts. |
 | `sources` | array | `{ name, result, url }` for every source checked. `url` nullable. |
 | `gaps` | array of string | What could not be checked, and why. |
-| `next_step` | string | A suggested next step. |
+| `next_step` | null | Always `null` since 2026-12-03 (the card gives no advice). Kept so existing apps don't break. |
 | `rules` | object | The thresholds flags used: `youngCompanyMonths`, `newDomainMonths`, `recentChangeMonths` (numbers). |
 
 `identity` fields (all present; nullable unless stated):

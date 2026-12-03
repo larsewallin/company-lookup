@@ -124,7 +124,7 @@ test('contract: search lists linked places as locations[] and other places in pr
 test('contract: GET /v1/company', async () => {
   const res = await call(v1(), 'company', S.req('GET', { id: 'gb:01234567' }));
   assert.equal(res.statusCode, 200);
-  shape(res.body, { api_version: 'string', id: 'string', verdict: 'string', flags: 'array', identity: 'object', ids: 'object', sources: 'array', gaps: 'array', next_step: 'string', as_of: 'string', rules: 'object', '?group': 'object|null', '?people': 'object|null', '?filings': 'object|null', '?charges': 'object|null', '?web': 'object|null', '?financials': 'object|null', '?about': 'object|null', '?presence': 'object' });
+  shape(res.body, { api_version: 'string', id: 'string', verdict: 'string', flags: 'array', identity: 'object', ids: 'object', sources: 'array', gaps: 'array', next_step: 'null', as_of: 'string', rules: 'object', '?group': 'object|null', '?people': 'object|null', '?filings': 'object|null', '?charges': 'object|null', '?web': 'object|null', '?financials': 'object|null', '?about': 'object|null', '?presence': 'object' });
   assert.ok(['stop', 'check', 'clear'].includes(res.body.verdict));
   shape(res.body.identity, { legal_name: 'string', country: 'string', status: 'string|null' }, 'identity');
   for (const f of res.body.flags) shape(f, { level: 'string', label: 'string', detail: 'string', source: 'string' }, 'flag');
