@@ -156,7 +156,6 @@
     "No website entered or found, so domain age was not checked.",
     "News and web presence are not checked yet."
    ],
-   "next_step": "Accounts made up to 2025-12-31 are on file at Companies House, so a financial summary is possible.",
    "rules": {
     "youngCompanyMonths": 24,
     "newDomainMonths": 12,

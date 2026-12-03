@@ -224,8 +224,8 @@
   function party(p) { return p ? p.name + (p.country ? ' (' + cname(p.country) + ')' : '') : 'None reported'; }
 
   var VERDICT = {
-    stop: 'Stop: a person should review before any credit is given.',
-    check: 'Check: look into the flags below before deciding.',
+    stop: 'Stop: something serious is on the record. Review the flags below.',
+    check: 'Check: review the flags below.',
     clear: 'No warning flags from the checks run.'
   };
 
@@ -361,9 +361,6 @@
     // Official sources for this country, from the Trade Credit Monitor library (CC BY 4.0). Loaded after the card;
     // if Trade Credit Monitor does not answer, the section stays hidden and nothing else changes.
     if (id.country) card.appendChild(officialSources(id.country));
-
-    card.appendChild(h('h3', null, 'Next step'));
-    card.appendChild(h('p', { style: 'margin:0' }, c.next_step));
 
     card.appendChild(h('div', { class: 'actions' },
       h('button', { class: 'ghost', type: 'button', onclick: function () { download(c); } }, 'Download JSON'),

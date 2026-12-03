@@ -886,9 +886,6 @@
               "type": "string"
             }
           },
-          "next_step": {
-            "type": "string"
-          },
           "rules": {
             "type": "object",
             "properties": {
@@ -952,7 +949,6 @@
           "ids",
           "sources",
           "gaps",
-          "next_step",
           "rules"
         ],
         "additionalProperties": true
