@@ -4,7 +4,7 @@ Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is 
 
 ## 2026-12-03: no advice on the card
 
-- `next_step` is always `null`. It used to suggest asking for accounts "before setting a limit" or a parent guarantee; the card now only reports facts. The field stays so existing apps don't break.
+- `next_step` is removed from the company card (HTTP API, MCP and library). It suggested asking for accounts "before setting a limit" or a parent guarantee; the card now only reports facts. No caller used it yet, so it is removed rather than kept empty (an exception to the add-only rule, Lars, 3 Dec).
 - Lookup page: the "Next step" section is gone, and the verdict line no longer mentions credit or deciding ("Stop: something serious is on the record. Review the flags below." / "Check: review the flags below.").
 - Sanctions flag text: "before acting" removed.
 

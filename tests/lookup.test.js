@@ -129,7 +129,7 @@ test('accounts overdue: by register flag or by past due date', async () => {
   assert.ok(labels(res).includes('Accounts overdue'));
   res = await lookup(baseProfile({ accounts: { overdue: false, next_due: '2026-10-01' } }));
   assert.ok(labels(res).includes('Accounts overdue'));
-  assert.equal(res.body.next_step, null, 'no advice on the card');
+  assert.ok(!('next_step' in res.body), 'no advice on the card');
 });
 
 test('recent name change flags; an old one does not', async () => {
@@ -422,7 +422,7 @@ test('Norway: roles in English, auditor, no birth dates, accounts up to date', a
   assert.equal(res.body.identity.vat.number, 'NO923609016MVA');
   assert.ok(!JSON.stringify(res.body).includes('1968'));
   assert.equal(res.body.verdict, 'clear');
-  assert.equal(res.body.next_step, null);
+  assert.ok(!('next_step' in res.body));
 });
 
 test('Norway: bankruptcy is Stop; overdue accounts is Check', async () => {
@@ -841,7 +841,7 @@ test('Groups: subsidiaries, group size, why there is no parent, parent risk', as
   });
   assert.equal(res.body.group.group_size, 575, 'group size counted from the ultimate parent');
   assert.equal(res.body.flags[0].label, 'Parent company not active');
-  assert.equal(res.body.next_step, null, 'no guarantee suggestion');
+  assert.ok(!JSON.stringify(res.body).includes('guarantee or comfort letter'), 'no guarantee suggestion');
   assert.equal(res.body.group.direct_parent.name, 'Siemens Aktiengesellschaft');
 });
 

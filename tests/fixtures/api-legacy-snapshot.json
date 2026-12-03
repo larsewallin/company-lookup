@@ -156,7 +156,6 @@
     "No website entered or found, so domain age was not checked.",
     "News and web presence are not checked yet."
    ],
-   "next_step": null,
    "rules": {
     "youngCompanyMonths": 24,
     "newDomainMonths": 12,
