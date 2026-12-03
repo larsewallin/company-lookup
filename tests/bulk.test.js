@@ -780,3 +780,12 @@ test('Blob: OIDC connection (BLOB_STORE_ID) works like a read-write token', asyn
   const cyReg = require('../lib/registers/cy').make({ BLOB_STORE_ID: 'store_AbC123xyz' });
   assert.ok(cyReg, 'register builds from BLOB_STORE_ID');
 });
+
+test('COUNTRIES.md marks the same countries as partial as lib/coverage.js', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const { PARTIAL } = require('../lib/coverage');
+  const rows = fs.readFileSync(path.join(__dirname, '..', 'COUNTRIES.md'), 'utf8').split('\n').filter((l) => /^\| [^-]/.test(l) && !l.startsWith('| Country |'));
+  const partial = rows.map((l) => l.split('|').map((c) => c.trim())).filter((c) => c[4].startsWith('Partial')).map((c) => c[2]).sort();
+  assert.deepEqual(partial, Object.keys(PARTIAL).sort());
+});

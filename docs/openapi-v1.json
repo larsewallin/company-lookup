@@ -1354,6 +1354,148 @@
           },
           "as_of": {
             "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Estimated companies across all counted sources"
+          },
+          "total_counted": {
+            "type": "integer"
+          },
+          "total_published": {
+            "type": "integer"
+          },
+          "countries_counted": {
+            "type": "integer"
+          },
+          "countries_full": {
+            "type": "integer",
+            "description": "Countries where the whole national register is searchable. Added 2026-12-02."
+          },
+          "countries_partial": {
+            "type": "integer",
+            "description": "Countries where only part of it is. Added 2026-12-02."
+          },
+          "countries": {
+            "type": "array",
+            "description": "One entry per country. Added 2026-12-02.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "partial"
+                  ]
+                },
+                "scope_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "count": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "country",
+                "scope",
+                "scope_note",
+                "count",
+                "sources"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "what": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "basis": {
+                  "type": "string",
+                  "enum": [
+                    "counted",
+                    "published"
+                  ]
+                },
+                "as_of": {
+                  "type": "string"
+                },
+                "published_by": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "partial"
+                  ]
+                },
+                "scope_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "not_counted": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "gleif_lei_records": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "note": {
+            "type": "string"
           }
         },
         "required": [
@@ -2071,7 +2213,7 @@
     "/v1/coverage": {
       "get": {
         "operationId": "coverage",
-        "summary": "Companies per source",
+        "summary": "Companies per source and per country, with each country's scope",
         "responses": {
           "200": {
             "description": "Counts",

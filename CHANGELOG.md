@@ -12,7 +12,8 @@ Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is 
 
 - `/v1/coverage` and `/api/coverage` gain `countries` (one entry per country with `scope`: `full` or `partial`, `scope_note`, summed `count` and `sources`), `countries_full` and `countries_partial`; each source gains `scope` and `scope_note`. Partial today: US (6 of 50 states plus SEC filers), Canada (federal and Quebec), Chile (since 2013), India (since 2016), Luxembourg and Russia (filers of accounts), Brazil and Poland (by number). No fields removed or renamed.
 - The UK is now in the count, from Companies House's published register size (5,485,994 at 30 September 2026).
-- Lookup page: the coverage panel lists each country once, marked full or partial; the footer no longer repeats the country list.
+- Lookup page: the coverage panel lists each country once, marked full or partial; the footer no longer repeats the country list. A shorter intro, and the "for information only" notice moved to the footer.
+- OpenAPI: the `Coverage` schema now lists its fields.
 
 ## 2026-12-02: official sources on the company card
 
