@@ -6,7 +6,7 @@
 
 Built for credit, finance, procurement and compliance teams who need to know whether a new customer or supplier is real and in good standing.
 
-- **35 national registers** in [COUNTRIES.md](COUNTRIES.md), plus every company worldwide that holds an LEI.
+- **35 national registers** in [COUNTRIES.md](COUNTRIES.md) (27 in full, 8 in part, such as 6 of the 50 US states), plus every company worldwide that holds an LEI.
 - **Presence data** from [Overture Maps](https://overturemaps.org) places: locations and contact details for businesses, including in countries without an open register. Always labelled: not an official record.
 - **One small dependency** ([hyparquet](https://github.com/hyparam/hyparquet), pure JavaScript, for reading Overture's Parquet files). Node.js 20+, no database required; presence data needs Node 22.15+.
 - **Three ways to use it:** as a library in your own app, as an HTTP API, or as an MCP server for Claude, ChatGPT and other AI assistants.
@@ -63,7 +63,7 @@ Run `node server.js`, or deploy the repo to Vercel as it is (the `api/` folder b
 | `GET /v1/presence?id=<GERS ID>&lon=-0.20729&lat=51.50255` | Presence card for one Overture Maps place (`lon`/`lat` optional) |
 | `POST /v1/presence-report` | Report a wrong link: JSON `{ "id": "<GERS ID>", "entity_id": "gb:…", "reason": "…" }` |
 | `GET /v1/sanctions?name=Acme%20Ltd&country=GB` (or `POST` up to 50 names) | Screen company names against the OFAC, EU, UN and UK sanctions lists |
-| `GET /v1/coverage` | How many companies each source holds |
+| `GET /v1/coverage` | How many companies each source holds, and whether each country is covered in full or in part |
 | `GET /v1/health` | Status, version, Overture release and Blob store reachability (cheap, cached 10 s) |
 
 ```bash
@@ -80,7 +80,7 @@ The original routes keep working exactly as before (no `api_version`, errors as 
 | `GET /api/company?id=gb:00445790&website=tesco.com` | The full company card |
 | `GET /api/presence?id=<GERS ID>&lon=-0.20729&lat=51.50255` | Presence card for one Overture Maps place (`lon`/`lat` optional) |
 | `POST /api/presence-report` | Report a wrong link: JSON `{ "id": "<GERS ID>", "entity_id": "gb:…", "reason": "…" }` |
-| `GET /api/coverage` | How many companies each source holds |
+| `GET /api/coverage` | As `/v1/coverage`, without `api_version` |
 | `POST /api/mcp` | MCP server (see below) |
 
 Country codes are ISO 3166-1 alpha-2. Giving a country adds that country's national register to the search.
@@ -225,7 +225,8 @@ lib/keys.js         API keys for /v1/ (hashed, constant-time compare)
 api/                Vercel functions (also served by server.js); api/v1/ serves /v1/ (vercel.json rewrites)
 scripts/            new-api-key.js
 docs/               api-v1.md (the v1 contract), openapi-v1.json, presence-plan.md
-index.html          the demo page
+index.html          the lookup page (its company card also lists official sources for the
+                    company's country from Trade Credit Monitor's library)
 tests/              offline tests with fixtures from real responses
 ```
 
