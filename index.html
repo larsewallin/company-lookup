@@ -87,15 +87,13 @@
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
   footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
   footer p { margin: 0 0 8px; }
-  .notice { font-size: 13px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 10px; margin: 12px 0 24px; }
 </style>
 </head>
 <body>
 <main>
   <a class="back" href="https://github.com/larsewallin/company-lookup" target="_blank" rel="noopener">github.com/larsewallin/company-lookup</a>
   <h1>Company Lookup</h1>
-  <p class="lede">Find a company anywhere in the world and see who it is, whether it is active, who owns it, and whether anything looks wrong. Free checks from public registers, with every fact linked to its source.</p>
-  <p class="notice">Free, for information only. Not advice, a credit rating or a credit report, and not for decisions about individuals. Flags are prompts to check, not findings. Confirm anything important at the source. By using this tool you accept the <a href="/terms">terms of use</a>; see the <a href="/privacy">privacy policy</a>.</p>
+  <p class="lede">Search the company registers that are publicly available. See Coverage below the search for what each country includes.</p>
 
   <form id="f" autocomplete="off">
     <div class="row">
@@ -125,6 +123,7 @@
   <footer>
     <p>Sources: national and state company registers (see Coverage above; pick a country to search its register), GLEIF (global legal entity register), the EU VAT check (VIES), Wikidata (CC0) and RDAP domain records. More registers are being added one at a time.</p>
     <p>Open source (MIT): <a href="https://github.com/larsewallin/company-lookup" target="_blank" rel="noopener">Company Lookup</a> by Lars E. Wallin. LEI data from GLEIF (CC0). Finnish data © PRH, CC BY 4.0. Norwegian data © Brønnøysund Register Centre (NLOD). Contains public sector information licensed under the Open Government Licence v3.0.</p>
+    <p>Free, for information only. Not advice, a credit rating or a credit report, and not for decisions about individuals. Flags are prompts to check, not findings. Confirm anything important at the source. By using this tool you accept the <a href="/terms">terms of use</a>.</p>
     <p>Use it from Claude or ChatGPT: <a href="/connector">Company Lookup connector</a>. Operated by Latiluco, LLC · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:contact@larsewallin.com">Contact</a></p>
   </footer>
 </main>
