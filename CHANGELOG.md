@@ -2,6 +2,11 @@
 
 Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is in [docs/api-v1.md](docs/api-v1.md): within v1, fields are only added. A breaking change means `/v2/`, announced here and in the README at least 6 months before v1 stops.
 
+## 2026-12-13: shared company name key
+
+- `lib/names.js`: the one name key Company Lookup and Trade Credit Monitor use to compare company names (version 1). Presence matching and sanctions screening now use it. The only change in results: names in non-Latin scripts (Cyrillic, Chinese, Arabic) are kept instead of being emptied, so they can match; "A/S" and "S/A" are recognised as legal forms.
+- `docs/name-lists.md`: how company-name lists are stored here and linked to Trade Credit Monitor's company ID.
+
 ## 2026-12-03: no advice on the card
 
 - `next_step` is removed from the company card (HTTP API, MCP and library). It suggested asking for accounts "before setting a limit" or a parent guarantee; the card now only reports facts. No caller used it yet, so it is removed rather than kept empty (an exception to the add-only rule, Lars, 3 Dec).

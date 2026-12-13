@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "note": "The shared company name key. This file must be identical in larsewallin/company-lookup (tests/fixtures/) and larsewallin/trade-credit-monitor (scripts/fixtures/).",
+  "cases": [
+    [
+      "Coleago Consulting Ltd",
+      "coleago consulting"
+    ],
+    [
+      "COLEAGO CONSULTING LIMITED",
+      "coleago consulting"
+    ],
+    [
+      "Materiales De Construcción Sebastián Alvaro S.l.",
+      "materiales de construccion sebastian alvaro"
+    ],
+    [
+      "YPF S.A.",
+      "ypf"
+    ],
+    [
+      "YPF Sociedad Anónima",
+      "ypf sociedad anonima"
+    ],
+    [
+      "YPFB",
+      "ypfb"
+    ],
+    [
+      "Siemens Aktiengesellschaft",
+      "siemens"
+    ],
+    [
+      "Procter & Gamble Co.",
+      "procter gamble"
+    ],
+    [
+      "PT Bank Rakyat Indonesia (Persero) Tbk",
+      "bank rakyat indonesia persero"
+    ],
+    [
+      "OOO Gazprom Export",
+      "gazprom export"
+    ],
+    [
+      "ООО «Газпром экспорт»",
+      "ооо газпром экспорт"
+    ],
+    [
+      "Société Générale S.A.",
+      "societe generale"
+    ],
+    [
+      "The Dangote Cement Plc",
+      "dangote cement"
+    ],
+    [
+      "Samsung Electronics Co., Ltd.",
+      "samsung electronics"
+    ],
+    [
+      "株式会社日立製作所",
+      "株式会社日立製作所"
+    ],
+    [
+      "Ørsted A/S",
+      "ørsted"
+    ],
+    [
+      "Banco do Brasil S/A",
+      "banco do brasil"
+    ],
+    [
+      "Ltd.",
+      ""
+    ],
+    [
+      "",
+      ""
+    ]
+  ]
+}
