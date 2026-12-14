@@ -215,6 +215,7 @@ lib/bulk/           importers for the hosted-index countries, ZIP/XLSX/CSV reade
 lib/sources.js      UK Companies House and RDAP domain records
 lib/vies.js         EU VAT check
 lib/wikidata.js     Wikidata enrichment and stock tickers
+lib/names.js        the shared company name key (same as Trade Credit Monitor's)
 lib/overture.js     Overture Maps reader (STAC release, GERS registry, GeoParquet range reads)
 lib/presence.js     presence card, name and domain normalisation, match rules
 lib/presence-store.js links between places and legal entities (Blob store)
@@ -223,7 +224,7 @@ lib/mcp.js          MCP server
 lib/keys.js         API keys for /v1/ (hashed, constant-time compare)
 api/                Vercel functions (also served by server.js); api/v1/ serves /v1/ (vercel.json rewrites)
 scripts/            new-api-key.js
-docs/               api-v1.md (the v1 contract), openapi-v1.json, presence-plan.md
+docs/               api-v1.md (the v1 contract), openapi-v1.json, presence-plan.md, name-lists.md (how company-name lists are stored and linked)
 index.html          the lookup page (its company card also lists official sources for the
                     company's country from Trade Credit Monitor's library)
 tests/              offline tests with fixtures from real responses
