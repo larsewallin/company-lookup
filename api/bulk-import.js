@@ -515,19 +515,15 @@ const IMPORTERS = {
     await ar.addFile(zip.text(fetchFn, zips[0].url, csv), (r) => builder.add(r));
     return { builder, source: { url: zips[0].url, file: csv.name, modified: zips[0].modified } };
   },
-  // Iowa: Secretary of State active business entities (Iowa Data Hub, CC BY 4.0). The rows.csv address redirects to a
-  // signed download of a ZIP; the redirect target is read over HTTP ranges.
+  // Iowa: Secretary of State active business entities (Iowa Data Hub, CC BY 4.0). The rows.csv address sends a ZIP
+  // (about 106 MB) with no Range support, so it is read whole into memory.
   USIA: async (fetchFn) => {
-    const r = await fetchFn(usia.URL, { headers: { Range: 'bytes=0-0', 'User-Agent': userAgent() } });
-    try { if (r.body && r.body.cancel) await r.body.cancel(); } catch (e) { /* ignore */ }
-    if (r.status !== 206 && r.status !== 200) throw new Error(`Iowa file not available (HTTP ${r.status})`);
-    const url = r.url || usia.URL;
-    const list = await zip.entries(fetchFn, url);
-    const csv = list.find((e) => /\.csv$/i.test(e.name));
+    const buf = await zip.fetchWhole(fetchFn, usia.URL, 250e6);
+    const csv = zip.entriesFromBuffer(buf).find((e) => /\.csv$/i.test(e.name));
     if (!csv) throw new Error('No CSV inside the Iowa download');
     const builder = index.createBuilder();
-    await usia.addFile(zip.text(fetchFn, url, csv), (x) => builder.add(x));
-    return { builder, source: { url: usia.URL, file: csv.name } };
+    await usia.addFile(zip.textFromBuffer(buf, csv), (x) => builder.add(x));
+    return { builder, source: { url: usia.URL, file: csv.name, bytes: buf.length } };
   },
   // Canada: Corporations Canada federal corporations (daily CSVs, Open Government Licence - Canada).
   CA: async (fetchFn) => {
