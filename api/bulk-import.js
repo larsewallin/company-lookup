@@ -25,6 +25,8 @@ const ru = require('../lib/bulk/ru');
 const md = require('../lib/bulk/md');
 const ro = require('../lib/bulk/ro');
 const lu = require('../lib/bulk/lu');
+const usia = require('../lib/bulk/usia');
+const lists = require('../lib/lists');
 
 const DAY = 86400000;
 const MIN_AGE = 20 * DAY;
@@ -513,6 +515,20 @@ const IMPORTERS = {
     await ar.addFile(zip.text(fetchFn, zips[0].url, csv), (r) => builder.add(r));
     return { builder, source: { url: zips[0].url, file: csv.name, modified: zips[0].modified } };
   },
+  // Iowa: Secretary of State active business entities (Iowa Data Hub, CC BY 4.0). The rows.csv address redirects to a
+  // signed download of a ZIP; the redirect target is read over HTTP ranges.
+  USIA: async (fetchFn) => {
+    const r = await fetchFn(usia.URL, { headers: { Range: 'bytes=0-0', 'User-Agent': userAgent() } });
+    try { if (r.body && r.body.cancel) await r.body.cancel(); } catch (e) { /* ignore */ }
+    if (r.status !== 206 && r.status !== 200) throw new Error(`Iowa file not available (HTTP ${r.status})`);
+    const url = r.url || usia.URL;
+    const list = await zip.entries(fetchFn, url);
+    const csv = list.find((e) => /\.csv$/i.test(e.name));
+    if (!csv) throw new Error('No CSV inside the Iowa download');
+    const builder = index.createBuilder();
+    await usia.addFile(zip.text(fetchFn, url, csv), (x) => builder.add(x));
+    return { builder, source: { url: usia.URL, file: csv.name } };
+  },
   // Canada: Corporations Canada federal corporations (daily CSVs, Open Government Licence - Canada).
   CA: async (fetchFn) => {
     const builder = index.createBuilder({ sBuckets: 1024 });
@@ -520,6 +536,13 @@ const IMPORTERS = {
     return { builder, source: { files: FILES.CA } };
   },
 };
+
+// A company-name list (lib/lists): its importer adds records; search rows also carry the city.
+async function importList(fetchFn, list) {
+  const builder = index.createBuilder({ rowOf: lists.rowOf });
+  const info = await list.importer(fetchFn, (r) => builder.add(r));
+  return { builder, source: { url: list.url, ...info } };
+}
 
 // Upload files from a generator with n in flight; returns how many were uploaded.
 async function upload(gen, n, fn) {
@@ -534,10 +557,13 @@ function createImport({ fetchFn = fetch, blobFetch = blob.http1Fetch, env = proc
     const send = (code, body) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(body)); };
     const token = blob.auth(env, req);
     if (!token) return send(503, { error: 'Blob storage is not connected (set BLOB_READ_WRITE_TOKEN, or connect the store so Vercel sets BLOB_STORE_ID).' });
-    const cc = String((req.query && req.query.country) || '').toUpperCase();
+    const listCode = String((req.query && req.query.list) || '').toLowerCase();
+    const list = listCode ? lists.byCode[listCode] : null;
+    if (listCode && !list) return send(404, { error: 'Unknown list.' });
+    const cc = list ? list.code : String((req.query && req.query.country) || '').toUpperCase();
     if (req.query && req.query.peek && (FILES[cc] || CKAN[cc] || SEARCH[cc])) return send(200, { peek: await peekSafe(fetchFn, cc, { entry: req.query.entry ? String(req.query.entry) : null, bytes: req.query.bytes, skip: req.query.skip ? String(req.query.skip) : null, max: req.query.max, enc: req.query.enc ? String(req.query.enc) : null, links: !!req.query.links, whole: !!req.query.whole, scan: !!req.query.scan }) });
-    if (!IMPORTERS[cc]) return send(404, { error: 'Unknown country.' });
-    const prefix = `bulk/${cc.toLowerCase()}/`;
+    if (!list && !IMPORTERS[cc]) return send(404, { error: 'Unknown country.' });
+    const prefix = list ? `${lists.ROOT}/${list.code}/` : `bulk/${cc.toLowerCase()}/`;
     const t = now();
     let stage = 'start';
     try {
@@ -553,7 +579,7 @@ function createImport({ fetchFn = fetch, blobFetch = blob.http1Fetch, env = proc
       await blob.put(blobFetch, token, prefix + 'lock.json', JSON.stringify({ started: new Date(t).toISOString() }), { cacheSeconds: 60 });
 
       stage = 'downloading and parsing';
-      const got = await IMPORTERS[cc](fetchFn, { asOfIso: new Date(t).toISOString().slice(0, 10) });
+      const got = list ? await importList(fetchFn, list) : await IMPORTERS[cc](fetchFn, { asOfIso: new Date(t).toISOString().slice(0, 10) });
       const { source } = got;
       const version = new Date(t).toISOString().replace(/[-:T]/g, '').slice(0, 12);
       const base = `${blob.publicBase(token.storeId)}/${prefix}${version}`;
@@ -587,7 +613,7 @@ function createImport({ fetchFn = fetch, blobFetch = blob.http1Fetch, env = proc
         nFiles = await upload(builder.files(), 12, put);
         split.push(...builder.split);
       }
-      const m = { country: cc, layout: LAYOUT, country_layout: COUNTRY_LAYOUT[cc] || 1, version, base, built_at: new Date(t).toISOString(), count: builder.count, active: builder.active, s_buckets: builder.sBuckets, t_layout: 2, split: [...new Set(split)].sort(), source };
+      const m = { ...(list ? { list: list.code, name: list.name, publisher: list.publisher, licence: list.licence, library_id: list.library_id, country: list.country } : { country: cc }), layout: LAYOUT, country_layout: COUNTRY_LAYOUT[cc] || 1, version, base, built_at: new Date(t).toISOString(), count: builder.count, active: builder.active, s_buckets: builder.sBuckets, t_layout: 2, split: [...new Set(split)].sort(), source };
       await blob.put(blobFetch, token, prefix + 'manifest.json', JSON.stringify(m), { cacheSeconds: 60 });
       // Remove older versions and the lock.
       const stale = existing.filter((x) => x.pathname !== prefix + 'manifest.json' && !x.pathname.startsWith(`${prefix}${version}/`)).map((x) => x.url);

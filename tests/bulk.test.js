@@ -238,7 +238,7 @@ test('Coverage: one entry per country says whether the full register or only par
   const c = await coverage(f, {});
   const us = c.countries.find((x) => x.country === 'US');
   assert.equal(us.scope, 'partial');
-  assert.match(us.scope_note, /6 of 50 states/);
+  assert.match(us.scope_note, /7 of 50 states/);
   assert.ok(us.sources.includes('SEC EDGAR (overlaps the state registers)'), 'not-counted sources are listed too');
   assert.equal(c.countries.find((x) => x.country === 'NO').scope, 'full');
   assert.equal(c.countries.find((x) => x.country === 'PL').count, null);
