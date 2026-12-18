@@ -29,7 +29,7 @@ The stable API for applications that depend on Company Lookup. Machine-readable 
 
 - **null or missing.** In the tables below, *nullable* means the field is always there but can be `null`. *Optional* means the field can be missing altogether. Arrays are never null unless marked.
 - **Sources and dates.** Every fact names its source; `as_of`, `checked_at` and `sources` say when and where it was checked. Confirm anything important at the source.
-- **Tiers.** Each record says where it comes from: `register` (official national registers), `gleif` (GLEIF and other global records), or `presence` (Overture Maps places: **not an official record and not a legal identifier**). Presence data never overwrites a register fact.
+- **Tiers.** Each record says where it comes from: `register` (official national registers), `gleif` (GLEIF and other global records), `listed` (official lists that name companies but are not registers: **not an official register record**; see [name-lists.md](name-lists.md)), or `presence` (Overture Maps places: **not an official record and not a legal identifier**). List and presence data never overwrite a register fact.
 - **Ids.** Company ids look like `gb:00445790`, `fr:552120222` or `lei:5493001KJTIIGC8Y1R12`: a lower-case ISO country code or `lei`, a colon, and the number. Treat them as opaque strings. Place ids are Overture [GERS IDs](https://docs.overturemaps.org/gers/) (UUIDs); search results write them as `overture:<GERS ID>`.
 - **Country codes** are ISO 3166-1 alpha-2, upper case.
 
@@ -105,7 +105,7 @@ Responses carry `Cache-Control` headers, and the hosted service caches at Vercel
 
 ## GET /v1/search
 
-Up to 20 legal entities matching a name, registration number, LEI, ISIN or stock ticker, ranked by name match, then active status, then LEI holders. Legal entities come first; known places follow separately in `presence`.
+Up to 20 legal entities matching a name, registration number, LEI, ISIN or stock ticker, ranked by name match, then active status, then LEI holders. Legal entities come first; records from company-name lists follow in `listed`, and known places in `presence`.
 
 **Parameters (query string)**
 
@@ -122,6 +122,7 @@ Up to 20 legal entities matching a name, registration number, LEI, ISIN or stock
 | `query` | string | The query, trimmed. |
 | `country` | string, nullable | The country asked for. |
 | `results` | array of [search result](#search-result) | Up to 20. Can be empty. |
+| `listed` | array | Up to 10 records from company-name lists not linked to a result above: `id` (`<list code>:<number>`, pass it to `/v1/company`), `tier` (`listed`), `source`, `list`, `category`, `name`, `country`, `city`, `number`, `status`, `notice` ("Listed in <list>. Not an official register record."), `lei` (optional) and `linked_entity` (`{ id }` when the list prints an LEI, else `null`). A list record that prints the LEI of a result appears under that result as `listed_in` instead. Can be empty. |
 | `presence` | array of [place summary](#place-summary) | Up to 10 known places not linked to any result: places looked up before and, when `country` is DE, IT, ES, NL, BE or AT, matching places from the stored Overture extract (pilot). Can be empty. |
 | `warnings` | array of string | Sources that could not be reached, so results may be incomplete. Empty when all went well. |
 
@@ -184,7 +185,7 @@ The full company card for one id, from the national register (where one is conne
 | `api_version` | string | `"1"` |
 | `id` | string | The card's canonical id. |
 | `as_of` | string | Date of the check. |
-| `verdict` | string | `stop`, `check` or `clear`: the most serious flag level. A prompt, not a decision. |
+| `verdict` | string, nullable | `stop`, `check` or `clear`: the most serious flag level. A prompt, not a decision. `null` only on a card for a company-name list record (`tier: "listed"`), which has no verdict or flags other than a possible sanctions match. |
 | `flags` | array | `{ level, label, detail, source }`, all strings. `level` is `stop`, `check` or `note`; Stop first. `label` values are stable names, e.g. `Not active`, `Insolvency history`, `Accounts overdue`, `Young company`, `New website domain`, `Possible sanctions match: review`, `Parent company: possible sanctions match`, `Similar name on a sanctions list`. |
 | `identity` | object | See below. |
 | `ids` | object | `lei` (string, nullable), `national` (string, nullable), `opencorporates` (URL string, nullable), `isins` (object `{ total: number, items: [string] }`, nullable: securities GLEIF links to the LEI). |
@@ -196,6 +197,8 @@ The full company card for one id, from the national register (where one is conne
 | `financials` | object, nullable | Key figures, where a register publishes them. Register-specific. |
 | `about` | object, nullable | Wikidata: `wikipedia`, `founded`, `hq`, `industries`, `employees`, `listings`, `parents`, `subsidiaries`, `website`. |
 | `sanctions` | object, optional | Present where this deployment has a sanctions index: see [sanctions on the card](#sanctions-on-the-card). |
+| `tier`, `notice`, `listed`, `possible_matches` | optional | Only on a card for a company-name list record (an id like `us-fdic-banks:10004`): `tier` is `listed`; `notice` is "Listed in <list>. Not an official register record."; `listed` gives `list`, `code`, `publisher`, `category`, `licence`, `url`, `number`, `status_on_list`, `imported`, `library_id`; `possible_matches` are register or GLEIF records with the same name in the same country (`{ id, name, source }`), never merged. `identity.status` is `null`. A list record that prints an LEI opens that entity's card instead. |
+| `listed_in`, `possibly_listed_in` | array, optional | Company-name lists that name this entity: `listed_in` when the list prints its LEI (`{ id, list, category, number, notice, evidence }`), `possibly_listed_in` for the same name in the same country, not confirmed. |
 | `presence` | object, optional | Only when places are linked: `notice` (string) and `locations` (array of [place summary](#place-summary), up to 25). Never replaces register facts. |
 | `sources` | array | `{ name, result, url }` for every source checked. `url` nullable. |
 | `gaps` | array of string | What could not be checked, and why. |

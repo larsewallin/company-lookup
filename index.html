@@ -184,8 +184,9 @@
     getJson('/api/search?q=' + encodeURIComponent(q) + (country ? '&country=' + country : '')).then(function (r) {
       if (r.status !== 200) return msg(r.body.error || 'Search failed.', true);
       var res = r.body.results || [];
+      var listed = r.body.listed || [];
       var where = country ? ' in ' + cname(country) : '';
-      if (!res.length) {
+      if (!res.length && !listed.length) {
         return msg('No match for "' + q + '"' + where + '. Try the full legal name, another spelling, or a different country. For Brazil and Poland, type the company number (CNPJ or KRS); for Taiwan, use the Chinese name or the 8-digit number. Small companies often have no LEI, and only some national registers are connected so far.', true);
       }
       clear();
@@ -195,8 +196,19 @@
         return h('li', null, h('button', { type: 'button', onclick: function () { company(c.id, wEl.value.trim()); } },
           c.name,
           h('span', { class: 'sub' }, [c.kind === 'fund' ? 'Fund' : null, c.city, cname(c.country), c.number ? 'no. ' + c.number : null, c.status, c.incorporated ? 'inc. ' + c.incorporated : null].filter(Boolean).join(' · ')),
-          h('span', { class: 'sub' }, (c.ticker ? 'Ticker ' + c.ticker + ' · ' : '') + (c.isin ? 'Issuer of ISIN ' + c.isin + ' · ' : '') + 'Source: ' + c.source + (c.lei ? ' · LEI ' + c.lei : ''))));
+          h('span', { class: 'sub' }, (c.ticker ? 'Ticker ' + c.ticker + ' · ' : '') + (c.isin ? 'Issuer of ISIN ' + c.isin + ' · ' : '') + 'Source: ' + c.source + (c.lei ? ' · LEI ' + c.lei : '')),
+          c.listed_in && c.listed_in.length ? h('span', { class: 'sub' }, 'Also listed in: ' + c.listed_in.map(function (x) { return x.list; }).join(', ')) : null));
       })));
+      // Company-name lists: not official registers, shown after the register results and labelled.
+      if (listed.length) {
+        out.appendChild(h('p', { class: 'msg' }, 'Also found on official lists (not company registers):'));
+        out.appendChild(h('ul', { class: 'results' }, listed.map(function (c) {
+          return h('li', null, h('button', { type: 'button', onclick: function () { company(c.id, wEl.value.trim()); } },
+            c.name,
+            h('span', { class: 'sub' }, [c.category, c.city, cname(c.country), c.number ? 'no. ' + c.number : null].filter(Boolean).join(' · ')),
+            h('span', { class: 'sub' }, c.notice)));
+        })));
+      }
     }).catch(function () { msg('Search failed. Check your connection and try again.', true); });
   }
 
@@ -235,7 +247,9 @@
     var card = h('article', { class: 'card' });
     card.appendChild(h('h2', null, id.legal_name));
     card.appendChild(h('div', { class: 'sub' }, [cname(id.country), id.register && id.register.number ? 'no. ' + id.register.number : null, id.status, id.age ? id.age + ' old' : null].filter(Boolean).join(' · ')));
-    card.appendChild(h('div', { class: 'verdict v-' + c.verdict }, VERDICT[c.verdict]));
+    // A record known only from a company-name list: no verdict, labelled.
+    if (c.tier === 'listed') card.appendChild(h('div', { class: 'verdict v-check' }, c.notice));
+    else card.appendChild(h('div', { class: 'verdict v-' + c.verdict }, VERDICT[c.verdict]));
     if (c.flags.length) {
       card.appendChild(h('ul', { class: 'flags' }, c.flags.map(function (f) {
         return h('li', null, h('span', { class: 'chip c-' + f.level }, f.level), h('strong', null, f.label), ' ',
@@ -349,6 +363,26 @@
       card.appendChild(h('dl', null,
         row('Domain', c.web.domain + (c.web.from && c.web.from !== 'entered' ? ' (from ' + c.web.from + ')' : '')),
         row('Domain registered', c.web.registered ? c.web.registered + (c.web.age ? ' (' + c.web.age + ')' : '') : null)
+      ));
+    }
+
+    if (c.listed) {
+      card.appendChild(h('h3', null, 'On the list'));
+      card.appendChild(h('dl', null,
+        row('List', link(c.listed.url, c.listed.list)),
+        row('Published by', c.listed.publisher),
+        row('Category', c.listed.category),
+        row('Status on the list', c.listed.status_on_list),
+        row('List imported', c.listed.imported ? c.listed.imported.slice(0, 10) : null),
+        row('Licence', c.listed.licence),
+        c.possible_matches && c.possible_matches.length ? row('Possibly the same as', list(c.possible_matches.map(function (m) { return h('span', null, h('a', { href: '?id=' + encodeURIComponent(m.id) }, m.name), ' (' + m.source + ')'); }))) : null
+      ));
+    }
+    if ((c.listed_in && c.listed_in.length) || (c.possibly_listed_in && c.possibly_listed_in.length)) {
+      card.appendChild(h('h3', null, 'Listed in'));
+      card.appendChild(h('dl', null,
+        c.listed_in && c.listed_in.length ? row('Listed in', list(c.listed_in.map(function (x) { return x.list + ' (' + x.category + ', no. ' + x.number + ')'; }))) : null,
+        c.possibly_listed_in && c.possibly_listed_in.length ? row('Possibly listed in', list(c.possibly_listed_in.map(function (x) { return h('span', null, h('a', { href: '?id=' + encodeURIComponent(x.id) }, x.list), ' (same name; not confirmed)'); }))) : null
       ));
     }
 

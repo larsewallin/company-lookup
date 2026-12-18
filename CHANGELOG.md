@@ -2,6 +2,15 @@
 
 Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is in [docs/api-v1.md](docs/api-v1.md): within v1, fields are only added. A breaking change means `/v2/`, announced here and in the README at least 6 months before v1 stops.
 
+## 2026-12-18: company-name lists; Iowa
+
+- New tier `listed`: official lists that name companies but are not company registers. First lists: FDIC insured banks (`us-fdic-banks`, 4,191) and NCUA federally insured credit unions (`us-ncua-credit-unions`, 4,186). Rules and structure: [docs/name-lists.md](docs/name-lists.md). Lists that name individuals are never imported.
+- Search gains `listed` (records not linked to a result) and, on results, `listed_in`. Company cards gain `listed_in` and `possibly_listed_in`. A list record has its own id (`<list code>:<number>`): if the list prints an LEI it opens that entity's card; otherwise a card in the same layout with `tier: "listed"`, a notice, a `listed` block and `possible_matches`, and `verdict: null` (only on these new ids; existing ids are unchanged).
+- `/v1/coverage` gains `lists`: each list with its count, import date and Trade Credit Monitor library id. Lists are not in the totals.
+- US: Iowa Secretary of State active business entities (354,368, CC BY 4.0), a monthly hosted index read by the US adapter (ids `us:ia-<corp number>`). The US now covers 7 of 50 states plus SEC filers.
+- Colorado cards show the disclaimer the data.colorado.gov terms require.
+- Lookup page: list results and "Listed in" on the card.
+
 ## 2026-12-13: shared company name key
 
 - `lib/names.js`: the one name key Company Lookup and Trade Credit Monitor use to compare company names (version 1). Presence matching and sanctions screening now use it. The only change in results: names in non-Latin scripts (Cyrillic, Chinese, Arabic) are kept instead of being emptied, so they can match; "A/S" and "S/A" are recognised as legal forms.
