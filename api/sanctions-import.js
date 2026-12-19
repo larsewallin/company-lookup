@@ -19,7 +19,21 @@ function createSanctionsImport({ fetchFn = fetch, blobFetch = blob.http1Fetch, e
   const parsers = {
     ofac_sdn: async (f) => S.parseOfac('ofac_sdn', ...(await Promise.all(f.map(get)))),
     ofac_cons: async (f) => S.parseOfac('ofac_cons', ...(await Promise.all(f.map(get)))),
-    eu: async (f) => S.parseEu(await get(f[0])),
+    // The FSF file first; when it answers with a login page or a changed layout, the EU Sanctions Map.
+    eu: async (f) => {
+      try { return S.parseEu(await get(f[0])); } catch (e) {
+        const list = JSON.parse(await get(S.SOURCES.eu.map));
+        const ids = ((list && list.data) || []).map((r) => r.id).filter((x) => Number.isFinite(x));
+        if (!ids.length) throw new Error(`FSF file failed (${e.message}) and the EU Sanctions Map listed no regimes`);
+        const regimes = [];
+        for (let i = 0; i < ids.length; i += 6) {
+          regimes.push(...await Promise.all(ids.slice(i, i + 6).map(async (id) => JSON.parse(await get(`${S.SOURCES.eu.map}/${id}`)))));
+        }
+        const out = S.parseEuMap(regimes);
+        out.source = 'https://www.sanctionsmap.eu/';
+        return out;
+      }
+    },
     un: async (f) => S.parseUn(await get(f[0])),
     uk: async (f) => S.parseUk(await get(f[0])),
   };
@@ -52,7 +66,7 @@ function createSanctionsImport({ fetchFn = fetch, blobFetch = blob.http1Fetch, e
         const entries = await parsers[key](src.files);
         if (!entries.length) throw new Error('no entities found (layout change?)');
         entriesByList[key] = entries;
-        meta[key] = { name: src.name, short: src.short, licence: src.licence, search: src.search, source: src.files[0].split('?')[0], fetched_at: fetchedAt, entities: entries.length };
+        meta[key] = { name: src.name, short: src.short, licence: src.licence, search: src.search, source: entries.source || src.files[0].split('?')[0], fetched_at: fetchedAt, entities: entries.length };
         report[key] = entries.length;
       } catch (e) {
         // Keep the previous entries for this list, and say how old they are.
