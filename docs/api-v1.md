@@ -348,7 +348,8 @@ How many companies each source holds. No parameters.
 | `as_of` | string | Date. |
 | `countries` | array | One entry per country: `country`, `scope` (`full`: the whole national register is searchable; `partial`: only part of it), `scope_note` (which part, or `null`), `count` (summed over its sources, or `null`) and `sources` (names). Added 2026-12-02. |
 | `countries_full`, `countries_partial` | number | How many countries have each scope. Added 2026-12-02. |
-| *other fields* | | As `/api/coverage`: per-source counts, where each count says whether it was asked today or comes from the register's published statistics. Each source also has `scope` and `scope_note` (added 2026-12-02). |
+| `lists` | array | Company-name lists (tier `listed`, not in the totals): `code`, `country`, `name`, `publisher`, `category`, `licence`, `url`, `library_id` (the Trade Credit Monitor library entry), `count` and `imported` (both `null` before the first import). Added 2026-12-18. |
+| *other fields* | | As `/api/coverage`: per-source counts, where each count says whether it was asked today or comes from the register's published statistics. Each source also has `scope` and `scope_note` (added 2026-12-02), and `library_id` where the source has a Trade Credit Monitor library entry (added 2026-12-18). |
 
 ## GET /v1/health
 
