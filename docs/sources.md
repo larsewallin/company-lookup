@@ -6,18 +6,22 @@ Most registers and lists are a CSV, an Excel file or a JSON API. Such a source n
 
 ## Steps
 
-1. Open the file itself, not only its web page. Check three things:
+1. Look at the file itself, not only its web page: `node scripts/try-source.js peek <file url>` prints the columns
+   and the first rows. Check three things:
    - the column names;
    - whether any row names a person (owners, sole traders, contacts);
    - the licence.
-2. Write `sources/<code>.json` (fields below) and add it to `sources/index.js`. `names_individuals` must be `false`. A source that names people, even
-   mixed with companies, is not imported (Lars, 18 Dec 2026).
-3. Add its monthly import to `vercel.json`, with a different day and time from the others:
-   - a list: `/api/bulk-import?list=<code>`;
-   - a register: `/api/bulk-import?country=<CODE>`.
-4. `npm test` checks every settings file and that each one has its import.
-5. After the first import, compare the record count in the manifest with the publisher's own figure, and write it in
-   `checked`.
+2. Write `sources/<code>.json` (fields below) and add it to `sources/index.js`. `names_individuals` must be `false`.
+   A source that names people, even mixed with companies, is not imported (Lars, 18 Dec 2026).
+3. `node scripts/try-source.js run sources/<code>.json` runs it without saving anything. It prints:
+   - the record count, to compare with the publisher's own figure;
+   - sample records;
+   - up to 40 names with no company word, to look at for people.
+
+   Write the count and the date in `checked`, and set `expected_min` to about 80% of the count.
+4. `npm test` checks every settings file.
+5. No schedule to add: the import cron (`/api/bulk-import?due=1`, every two hours) imports any settings-file source
+   that has never been imported, then each again after `refresh_days` (default 30).
 
 A list is searchable as soon as it is imported. A register also needs its country's adapter to search the index; for
 the US that is `lib/registers/us.js` (Iowa is the example).
@@ -43,7 +47,7 @@ the US that is `lib/registers/us.js` (Iowa is the example).
 | `status_label` | | The status shown when the file has no status column, e.g. `Active` |
 | `extra` | | `[["Label", column spec], ...]`: more facts for the card. The first label names the list's own number |
 | `expected_min` | | Fewer records than this stops the import; the old index is kept |
-| `schedule` | | The cron line used in `vercel.json` (for reference) |
+| `refresh_days` | | Days between imports (default 30) |
 
 ### `fetch`
 

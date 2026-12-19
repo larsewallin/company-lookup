@@ -50,12 +50,20 @@ const fdicRoute = () => ({ 'api.fdic.gov/banks/institutions': (url) => {
   return json(200, { meta: { total: FDIC_ROWS.length }, data: offset ? [] : FDIC_ROWS.map((d) => ({ data: d })) });
 } });
 
-test('Settings files: every source passes the checks and has a monthly import in vercel.json', () => {
-  const crons = require('../vercel.json').crons.map((c) => c.path);
-  for (const s of generic.load()) {
-    const path = s.kind === 'list' ? `/api/bulk-import?list=${s.code}` : `/api/bulk-import?country=${s.code.toUpperCase().replace(/-/g, '')}`;
-    assert.ok(crons.includes(path), `${s.code}: no cron for ${path}`);
-  }
+test('Settings files: every source passes the checks; the due cron picks the most overdue', async () => {
+  assert.ok(require('../vercel.json').crons.some((c) => c.path === '/api/bulk-import?due=1'), 'the due cron is scheduled');
+  const { dueSource } = require('../api/bulk-import');
+  const day = 86400e3; const nowMs = Date.parse('2026-12-19T00:00:00Z');
+  const uploaded = { 'lists/a-new/': null, 'lists/b-old/': nowMs - 40 * day, 'lists/c-fresh/': nowMs - 5 * day, 'bulk/zzzz/': nowMs - 35 * day };
+  const fetchFn = async (url) => {
+    const pre = new URL(url).searchParams.get('prefix').replace('manifest.json', '');
+    const at = uploaded[pre];
+    return json(200, { blobs: at == null ? [] : [{ pathname: pre + 'manifest.json', url: 'x', uploadedAt: new Date(at).toISOString() }], hasMore: false });
+  };
+  const src = (code, kind = 'list') => ({ code, kind });
+  assert.equal((await dueSource(fetchFn, { token: TOKEN, storeId: 'abcdstore1' }, nowMs, [src('c-fresh'), src('b-old'), src('a-new')])).code, 'a-new');
+  assert.equal((await dueSource(fetchFn, { token: TOKEN, storeId: 'abcdstore1' }, nowMs, [src('c-fresh'), src('b-old'), src('zzzz', 'register')])).code, 'b-old');
+  assert.equal(await dueSource(fetchFn, { token: TOKEN, storeId: 'abcdstore1' }, nowMs, [src('c-fresh')]), null);
   assert.deepEqual(generic.load().map((s) => `${s.code}.json`).sort(), generic.filesInFolder(), 'sources/index.js lists every settings file');
   assert.throws(() => generic.check({ ...S['us-fdic-banks'], names_individuals: true }), /names_individuals must be false/);
   assert.throws(() => generic.check({ ...S['us-fdic-banks'], names_individuals: undefined }), /names_individuals must be false/);

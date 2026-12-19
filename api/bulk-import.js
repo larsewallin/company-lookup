@@ -531,6 +531,21 @@ const IMPORTERS = {
   },
 };
 
+// The settings-file source most overdue for an import: never imported first, then the oldest past refresh_days.
+async function dueSource(blobFetch, token, nowMs, sources = generic.load()) {
+  let best = null;
+  for (const s of sources) {
+    const prefix = s.kind === 'list' ? `${lists.ROOT}/${s.code}/` : `bulk/${s.code.toLowerCase().replace(/-/g, '')}/`;
+    const found = await blob.list(blobFetch, token, prefix + 'manifest.json').catch(() => null);
+    if (!found) continue; // Blob listing failed: try this source another time
+    const m = found.find((x) => x.pathname === prefix + 'manifest.json');
+    const age = m ? nowMs - Date.parse(m.uploadedAt) : Infinity;
+    if (age < (s.refresh_days || 30) * 86400e3) continue;
+    if (!best || age > best.age) best = { ...s, age };
+  }
+  return best;
+}
+
 // A company-name list (lib/lists): its importer adds records; search rows also carry the city.
 async function importList(fetchFn, list) {
   const builder = index.createBuilder({ rowOf: lists.rowOf });
@@ -551,6 +566,13 @@ function createImport({ fetchFn = fetch, blobFetch = blob.http1Fetch, env = proc
     const send = (code, body) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(body)); };
     const token = blob.auth(env, req);
     if (!token) return send(503, { error: 'Blob storage is not connected (set BLOB_READ_WRITE_TOKEN, or connect the store so Vercel sets BLOB_STORE_ID).' });
+    // ?due=1 (a cron every two hours): the first settings-file source (sources/<code>.json) that has never been
+    // imported or whose index is older than its refresh_days (default 30), one per call.
+    if (req.query && req.query.due) {
+      const pick = await dueSource(blobFetch, token, now());
+      if (!pick) return send(200, { skipped: true, reason: 'No settings-file source is due.' });
+      req.query = pick.kind === 'list' ? { list: pick.code } : { country: pick.code.toUpperCase().replace(/-/g, '') };
+    }
     const listCode = String((req.query && req.query.list) || '').toLowerCase();
     const list = listCode ? lists.byCode[listCode] : null;
     if (listCode && !list) return send(404, { error: 'Unknown list.' });
@@ -626,3 +648,4 @@ function createImport({ fetchFn = fetch, blobFetch = blob.http1Fetch, env = proc
 module.exports = createImport();
 module.exports.createImport = createImport;
 module.exports.IMPORTERS = IMPORTERS;
+module.exports.dueSource = dueSource;

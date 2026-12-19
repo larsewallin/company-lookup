@@ -139,20 +139,12 @@
       "schedule": "21 13 2 * *"
     },
     {
-      "path": "/api/bulk-import?country=USIA",
-      "schedule": "43 13 15 * *"
-    },
-    {
-      "path": "/api/bulk-import?list=us-fdic-banks",
-      "schedule": "11 14 16 * *"
-    },
-    {
-      "path": "/api/bulk-import?list=us-ncua-credit-unions",
-      "schedule": "31 14 17 * *"
-    },
-    {
       "path": "/api/sanctions-import",
       "schedule": "19 6 * * *"
+    },
+    {
+      "path": "/api/bulk-import?due=1",
+      "schedule": "17 */2 * * *"
     }
   ]
 }
