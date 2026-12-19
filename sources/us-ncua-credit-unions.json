@@ -1,0 +1,32 @@
+{
+  "code": "us-ncua-credit-unions",
+  "kind": "list",
+  "country": "US",
+  "name": "NCUA federally insured credit unions",
+  "publisher": "National Credit Union Administration (NCUA)",
+  "category": "Federally insured credit union",
+  "licence": "US government work (no copyright, 17 USC 105)",
+  "url": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+  "library_id": "us-ncua-credit-union-list",
+  "names_individuals": false,
+  "checked": "2026-12-18: 4,186 credit unions in the September 2026 list (4,214 rows, 28 blank)",
+  "fetch": {
+    "format": "xlsx",
+    "page": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+    "link": "/files/publications/analysis/federally-insured-credit-union-list-[a-z]+-\\d{4}\\.zip",
+    "zip": "\\.xlsx$",
+    "max_mb": 50
+  },
+  "columns": {
+    "number": "Charter number",
+    "name": "Credit Union name",
+    "address": ["Street", ["City", "State", "Zip code"]],
+    "city": ["City", "State"],
+    "legal_form": { "column": "Credit Union type", "map": { "FCU": "Federal credit union", "FISCU": "Federally insured state-chartered credit union" } }
+  },
+  "number_pattern": "^\\d+$",
+  "status_label": "Active federally insured credit union",
+  "extra": [["NCUA charter number", "Charter number"], ["Quarter of the list", "Year and quarter"], ["Members", { "column": "Members", "format": "integer" }]],
+  "expected_min": 3500,
+  "schedule": "31 14 17 * *"
+}

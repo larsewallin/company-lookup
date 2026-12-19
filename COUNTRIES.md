@@ -42,7 +42,7 @@ Company Lookup searches these national registers, plus the global LEI register (
 | Taiwan | TW | Company register (Taiwan) | Full | Live API | `lib/registers/tw.js` |
 | Ukraine | UA | Unified State Register (Ukraine) | Full | Hosted index | `lib/registers/ua.js` (search), `lib/bulk/ua.js` (import) |
 | United Kingdom | GB | Companies House | Full | Live API (free key) | `lib/sources.js` |
-| United States | US | US sources (SEC, NY, CO, CT, TX, OR, PA) | Partial: 6 of 50 states plus SEC filers | Live API | `lib/registers/us.js` |
+| United States | US | US sources (SEC, NY, CO, CT, TX, OR, PA, IA) | Partial: 7 of 50 states plus SEC filers | Live API; Iowa hosted index | `lib/registers/us.js`, `sources/usia.json` (Iowa import settings) |
 
 ## Not covered yet
 

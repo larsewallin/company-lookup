@@ -1,0 +1,32 @@
+{
+  "code": "usia",
+  "kind": "register",
+  "country": "US",
+  "name": "Iowa Secretary of State: active business entities",
+  "publisher": "Iowa Secretary of State",
+  "category": "Registered business entity",
+  "licence": "CC BY 4.0 (Iowa Data Hub)",
+  "url": "https://data.iowa.gov/catalog/dataset/554",
+  "library_id": "us-ia-active-business-entities",
+  "names_individuals": false,
+  "individuals_note": "Iowa registers no sole proprietors. Registered agents are often people, so the agent columns are not read.",
+  "checked": "2026-12-18: 354,368 active entities",
+  "fetch": {
+    "format": "csv",
+    "url": "https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv",
+    "zip": "\\.csv$",
+    "max_mb": 250
+  },
+  "columns": {
+    "number": "corp_number",
+    "name": "legal_name",
+    "legal_form": { "column": "corporation_type", "strip": "^\\d+\\s*-\\s*", "case": "sentence" },
+    "incorporated": { "column": "effective_date", "date": "yyyy-mm-dd" },
+    "address": ["ho_address_1", "ho_address_2", ["ho_city", "ho_state", "ho_zip"]],
+    "city": ["ho_city", "ho_state"]
+  },
+  "number_pattern": "^\\d+$",
+  "status_label": "Active",
+  "expected_min": 300000,
+  "schedule": "43 13 15 * *"
+}

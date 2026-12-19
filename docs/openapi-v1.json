@@ -355,6 +355,13 @@
               "$ref": "#/components/schemas/SearchResult"
             }
           },
+          "listed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListedRecord"
+            },
+            "description": "Records from company-name lists not linked to a result above. Can be empty."
+          },
           "presence": {
             "type": "array",
             "items": {
@@ -453,12 +460,17 @@
             "type": "string"
           },
           "verdict": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "stop",
               "check",
-              "clear"
-            ]
+              "clear",
+              null
+            ],
+            "description": "null only on a card for a company-name list record (tier \"listed\")."
           },
           "flags": {
             "type": "array",
@@ -937,6 +949,31 @@
               }
             },
             "additionalProperties": true
+          },
+          "tier": {
+            "type": "string",
+            "const": "listed",
+            "description": "Only on a card for a company-name list record."
+          },
+          "notice": {
+            "type": "string",
+            "description": "Only on a listed card: \"Listed in <list>. Not an official register record.\""
+          },
+          "listed": {
+            "type": "object",
+            "description": "Only on a listed card: list, code, publisher, category, licence, url, number, status_on_list, imported, library_id."
+          },
+          "possible_matches": {
+            "type": "array",
+            "description": "Only on a listed card: register or GLEIF records with the same name in the same country ({ id, name, source }); never merged."
+          },
+          "listed_in": {
+            "type": "array",
+            "description": "Company-name lists that print this entity's LEI: { id, list, category, number, notice, evidence }."
+          },
+          "possibly_listed_in": {
+            "type": "array",
+            "description": "Company-name list records with the same name in the same country, not confirmed: { id, list, category, number, notice }."
           }
         },
         "required": [
@@ -1749,6 +1786,60 @@
           }
         },
         "additionalProperties": true
+      },
+      "ListedRecord": {
+        "type": "object",
+        "description": "A record from a company-name list (tier \"listed\"): not an official register record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "<list code>:<number>, e.g. us-fdic-banks:3511. Pass it to /v1/company."
+          },
+          "tier": {
+            "type": "string",
+            "const": "listed"
+          },
+          "source": {
+            "type": "string"
+          },
+          "list": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "lei": {
+            "type": "string"
+          },
+          "linked_entity": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
       }
     },
     "securitySchemes": {
@@ -1868,7 +1959,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "e.g. gb:00445790, lei:\u2026"
+            "description": "e.g. gb:00445790, lei:…"
           },
           {
             "name": "number",

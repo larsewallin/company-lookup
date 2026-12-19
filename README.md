@@ -118,13 +118,14 @@ rules       the thresholds the flags used
 
 ## Data tiers
 
-Every result says which tier it comes from. When tiers disagree, the higher one wins: presence data never overwrites a register fact.
+Every result says which tier it comes from. When tiers disagree, the higher one wins: list and presence data never overwrite a register fact.
 
 | Tier | `tier` value | Sources | What it is |
 |---|---|---|---|
 | 1. Official registers | `register` | National company registers ([COUNTRIES.md](COUNTRIES.md)), UK Companies House | Legal facts: name, number, status, address, officers |
 | 2. Global and supporting records | `gleif` | GLEIF (LEI), EU VIES, Wikidata, RDAP | Identifiers, parents, VAT validity, listings, domain age |
-| 3. Presence data | `presence` | Overture Maps places (Meta, Microsoft, Foursquare, BrightQuery, AllThePlaces and others, conflated) | A business appears to exist at an address. **Not an official record and not a legal identifier.** |
+| 3. Company-name lists | `listed` | Official lists that name companies but are not registers: FDIC insured banks, NCUA credit unions ([docs/name-lists.md](docs/name-lists.md)) | A company appears on an official list (for example a bank licence). **Not an official register record.** A card for a list-only record has no verdict, flags or status |
+| 4. Presence data | `presence` | Overture Maps places (Meta, Microsoft, Foursquare, BrightQuery, AllThePlaces and others, conflated) | A business appears to exist at an address. **Not an official record and not a legal identifier.** |
 
 ### Presence data (Overture Maps)
 

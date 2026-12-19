@@ -14,3 +14,6 @@ Some registers publish only downloadable files, with no search API. To search th
 
 ## Checking a source layout
 `/api/bulk-import?country=CY&peek=1` returns the first few KB of a country's source files without building anything. Use it when a publisher changes its file layout.
+
+## Settings files
+A register or list that is a plain CSV, Excel file or JSON API needs no importer here: one settings file in `sources/<code>.json`, read by `generic.js`. See [docs/sources.md](../../docs/sources.md).
