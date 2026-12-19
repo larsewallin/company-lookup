@@ -20,13 +20,44 @@
   "columns": {
     "number": "Charter number",
     "name": "Credit Union name",
-    "address": ["Street", ["City", "State", "Zip code"]],
-    "city": ["City", "State"],
-    "legal_form": { "column": "Credit Union type", "map": { "FCU": "Federal credit union", "FISCU": "Federally insured state-chartered credit union" } }
+    "address": [
+      "Street",
+      [
+        "City",
+        "State",
+        "Zip code"
+      ]
+    ],
+    "city": [
+      "City",
+      "State"
+    ],
+    "legal_form": {
+      "column": "Credit Union type",
+      "map": {
+        "FCU": "Federal credit union",
+        "FISCU": "Federally insured state-chartered credit union"
+      }
+    }
   },
   "number_pattern": "^\\d+$",
   "status_label": "Active federally insured credit union",
-  "extra": [["NCUA charter number", "Charter number"], ["Quarter of the list", "Year and quarter"], ["Members", { "column": "Members", "format": "integer" }]],
-  "expected_min": 3500,
-  "schedule": "31 14 17 * *"
+  "extra": [
+    [
+      "NCUA charter number",
+      "Charter number"
+    ],
+    [
+      "Quarter of the list",
+      "Year and quarter"
+    ],
+    [
+      "Members",
+      {
+        "column": "Members",
+        "format": "integer"
+      }
+    ]
+  ],
+  "expected_min": 3500
 }

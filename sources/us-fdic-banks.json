@@ -21,14 +21,43 @@
   "columns": {
     "number": "CERT",
     "name": "NAME",
-    "address": ["ADDRESS", ["CITY", "STALP", "ZIP"]],
-    "city": ["CITY", "STALP"],
+    "address": [
+      "ADDRESS",
+      [
+        "CITY",
+        "STALP",
+        "ZIP"
+      ]
+    ],
+    "city": [
+      "CITY",
+      "STALP"
+    ],
     "website": "WEBADDR",
     "lei": "LEI",
-    "incorporated": { "column": "ESTYMD", "date": "mm/dd/yyyy" }
+    "incorporated": {
+      "column": "ESTYMD",
+      "date": "mm/dd/yyyy"
+    }
   },
   "status_label": "Active FDIC-insured institution",
-  "extra": [["FDIC certificate", "CERT"], ["Federal Reserve RSSD ID", "FED_RSSD"], ["Holding company (as listed)", "NAMEHCR"], ["Primary regulator", "REGAGNT"]],
-  "expected_min": 3500,
-  "schedule": "11 14 16 * *"
+  "extra": [
+    [
+      "FDIC certificate",
+      "CERT"
+    ],
+    [
+      "Federal Reserve RSSD ID",
+      "FED_RSSD"
+    ],
+    [
+      "Holding company (as listed)",
+      "NAMEHCR"
+    ],
+    [
+      "Primary regulator",
+      "REGAGNT"
+    ]
+  ],
+  "expected_min": 3500
 }

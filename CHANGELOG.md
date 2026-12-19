@@ -2,6 +2,11 @@
 
 Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is in [docs/api-v1.md](docs/api-v1.md): within v1, fields are only added. A breaking change means `/v2/`, announced here and in the README at least 6 months before v1 stops.
 
+## 2026-12-19: imports by settings file, on one schedule
+
+- Settings-file sources (`sources/<code>.json`) need no cron entry each: `/api/bulk-import?due=1`, every two hours, imports the source most overdue (never imported first, then older than `refresh_days`, default 30).
+- `scripts/try-source.js`: shows a file's columns and runs a settings file without saving, with a sample of names to check for individuals.
+
 ## 2026-12-18: EU sanctions list source
 
 - The EU consolidated list's FSF download now asks for an EU Login session, so the daily import had kept the 16 December list. When the FSF file answers with a login page, entities now come from the Commission's EU Sanctions Map (sanctionsmap.eu, the same entities with their FSF ids). `lists.eu.source` says which was used. The card and API shapes are unchanged.
