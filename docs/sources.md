@@ -20,6 +20,9 @@ Most registers and lists are a CSV, an Excel file or a JSON API. Such a source n
 
    Write the count and the date in `checked`, and set `expected_min` to about 80% of the count.
 4. `npm test` checks every settings file.
+   Pull requests from Trade Credit Monitor's factory runs (branches `factory/*`) also get the "Factory scope" check
+   (`scripts/factory-scope.js`): they may only change `sources/*.json` and `sources/index.js`. Code changes come from
+   people. The check runs from main, so a pull request cannot change it; Lars can let one through with the label `scope-ok`.
 5. No schedule to add: the import cron (`/api/bulk-import?due=1`, every two hours) imports any settings-file source
    that has never been imported, then each again after `refresh_days` (default 30).
 
