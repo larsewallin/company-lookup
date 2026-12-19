@@ -2,6 +2,10 @@
 
 Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is in [docs/api-v1.md](docs/api-v1.md): within v1, fields are only added. A breaking change means `/v2/`, announced here and in the README at least 6 months before v1 stops.
 
+## 2026-12-19: scope check for factory pull requests
+
+- New GitHub check "Factory scope": a pull request from Trade Credit Monitor's factory runs (branch `factory/*`) fails if it changes anything outside `sources/` (settings files and their list). It runs from main with `pull_request_target`, reading only the list of changed files, never running pull request code. No API change.
+
 ## 2026-12-19: imports by settings file, on one schedule
 
 - Settings-file sources (`sources/<code>.json`) need no cron entry each: `/api/bulk-import?due=1`, every two hours, imports the source most overdue (never imported first, then older than `refresh_days`, default 30).

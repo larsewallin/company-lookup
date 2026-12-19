@@ -1,0 +1,26 @@
+name: Factory scope
+# Factory pull requests (branches factory/*, from Trade Credit Monitor's factory runs) may only change
+# sources/*.json and sources/index.js (scripts/factory-scope.js). The approval check and the merge step leave a
+# pull request alone while this check fails. Lars can add the label scope-ok to let one through.
+#
+# pull_request_target runs this file and the script from main, never from the pull request,
+# so a factory run cannot change the check it is being checked by. No pull request code is run.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  scope:
+    if: startsWith(github.event.pull_request.head.ref, 'factory/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/factory-scope.js ${{ github.repository }} ${{ github.event.pull_request.number }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
