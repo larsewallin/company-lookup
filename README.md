@@ -240,7 +240,7 @@ Company names are screened against four official lists, downloaded once a day by
 | List | Source | Licence |
 |---|---|---|
 | US OFAC SDN list and Consolidated (non-SDN) list | sanctionslistservice.ofac.treas.gov (CSV) | Public domain |
-| EU consolidated financial sanctions list | webgate.ec.europa.eu FSF (CSV) | Reuse under Commission Decision 2011/833/EU |
+| EU consolidated financial sanctions list | webgate.ec.europa.eu FSF (CSV); when that asks for an EU Login session (since late November 2026), the European Commission's EU Sanctions Map (sanctionsmap.eu) | Reuse under Commission Decision 2011/833/EU |
 | UN Security Council consolidated list | scsanctions.un.org (XML) | Official public list |
 | UK Sanctions List (the only UK list since 28 January 2026) | sanctionslist.fcdo.gov.uk (CSV) | Open Government Licence v3.0 |
 

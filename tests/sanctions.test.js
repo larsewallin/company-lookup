@@ -256,3 +256,36 @@ test('MCP: screen_sanctions is listed and returns results', async () => {
   await mcp.handler({ method: 'POST', body: { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'screen_sanctions', arguments: { names: [{ name: 'Goznak' }, { name: 'Tesco' }] } } }, headers: {}, socket: {} }, res);
   assert.deepEqual(res.body.result.structuredContent.results.map((r) => r.result), ['possible_match', 'no_match']);
 });
+
+test('EU fallback: when the FSF file asks for EU Login, entities come from the EU Sanctions Map', async () => {
+  const regime = (id, members) => ({ data: { id, measures: { data: [{ lists: { data: [{ members: { data: members.map((m) => ({ data: m })) } }] } }] } } });
+  const R = {
+    'regime': { data: [{ id: 1 }, { id: 2 }] },
+    'regime/1': regime(1, [{ type: 'P', FSD_ID: 505, name: 'Agha, Abdul Rahman', creation_date: 980377200, programme: 'AFG' },
+      { type: 'E', FSD_ID: 900, name: 'Roshan money exchange, Roshan Trading Company, LLC', creation_date: 1262304000, programme: 'AFG' }]),
+    'regime/2': regime(2, [{ type: 'E', FSD_ID: 900, name: 'Roshan money exchange', creation_date: 1262304000, programme: 'TAQA' },
+      { type: 'E', FSD_ID: 901, name: 'ООО "Синезис", SYNESIS LLC', creation_date: 1609459200, programme: 'BLR' }]),
+  };
+  const out = S.parseEuMap([R['regime/1'], R['regime/2']]);
+  assert.deepEqual(out.map((e) => [e.id, e.name, e.aliases, e.programmes]), [
+    ['900', 'Roshan money exchange', ['Roshan Trading Company'], ['AFG', 'TAQA']],
+    ['901', 'ООО "Синезис"', ['SYNESIS LLC'], ['BLR']],
+  ]);
+  assert.equal(out[0].listed_on, '2010-01-01');
+  // The import falls back when the FSF answers with a login page.
+  let stored = null;
+  const fetchFn = async (url) => {
+    if (url.includes('sanctions/index.json')) return { ok: false, status: 404 };
+    if (url.includes('webgate.ec.europa.eu')) return { ok: true, status: 200, text: async () => '<!DOCTYPE html><title>EU Login</title>' };
+    const m = /sanctionsmap\.eu\/api\/v1\/(regime(?:\/\d+)?)$/.exec(url);
+    if (m) return { ok: true, status: 200, text: async () => JSON.stringify(R[m[1]]) };
+    return { ok: false, status: 503, text: async () => '' };
+  };
+  const blobFetch = async (url, init) => { stored = init.body; return { ok: true, status: 200, json: async () => ({ url }), text: async () => '{}' }; };
+  const res = mockRes();
+  await createSanctionsImport({ fetchFn, blobFetch, env: { BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_abcd1234_secret' }, now: () => NOW })({ query: {}, headers: {} }, res);
+  assert.equal(res.body.report.eu, 2, JSON.stringify(res.body));
+  const idx = JSON.parse(stored);
+  assert.equal(idx.lists.eu.source, 'https://www.sanctionsmap.eu/');
+  assert.deepEqual(S.screen(idx, 'Synesis LLC').matches.map((m) => m.list), ['eu']);
+});

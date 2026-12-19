@@ -2,6 +2,9 @@
 
 Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is in [docs/api-v1.md](docs/api-v1.md): within v1, fields are only added. A breaking change means `/v2/`, announced here and in the README at least 6 months before v1 stops.
 
+## 2026-12-18: EU sanctions list source
+
+- The EU consolidated list's FSF download now asks for an EU Login session, so the daily import had kept the 16 December list. When the FSF file answers with a login page, entities now come from the Commission's EU Sanctions Map (sanctionsmap.eu, the same entities with their FSF ids). `lists.eu.source` says which was used. The card and API shapes are unchanged.
 ## 2026-12-18: company-name lists; Iowa
 
 - New tier `listed`: official lists that name companies but are not company registers. First lists: FDIC insured banks (`us-fdic-banks`, 4,191) and NCUA federally insured credit unions (`us-ncua-credit-unions`, 4,186). Rules and structure: [docs/name-lists.md](docs/name-lists.md). Lists that name individuals are never imported.
