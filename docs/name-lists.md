@@ -28,10 +28,12 @@ the same card builder (`lib/card.js`), so a company card looks the same whatever
 1. **Registers** (official records with a register number): a national register, or a US state's business-entity
    register. Tier `register`. A register published only as files gets an importer `lib/bulk/<code>.js` and is read
    by its country's adapter `lib/registers/<cc>.js`. US states are read by `lib/registers/us.js`, with ids like
-   `us:ny-1393779` and `us:ia-662502`.
+   `us:ny-1393779` and `us:ia-662502`. A register that is a plain file or API needs only a settings file,
+   `sources/<code>.json` ([sources.md](sources.md)); Iowa is the first.
 2. **Lists** (name a company but are not a register: licensed firms, importers, procurement winners). Tier
-   `listed`. Each list is one entry in `lib/lists/index.js` with an importer `lib/lists/<name>.js`; its index is
-   stored under `lists/<code>/` and built by `/api/bulk-import?list=<code>`. Record ids are `<code>:<number>`, e.g.
+   `listed`. Each list is one settings file, `sources/<code>.json`, read by the general importer
+   (`lib/bulk/generic.js`, [sources.md](sources.md)); its index is stored under `lists/<code>/` and built by
+   `/api/bulk-import?list=<code>`. Record ids are `<code>:<number>`, e.g.
    `us-fdic-banks:3511`.
 
 ## How a list record is shown
@@ -109,8 +111,9 @@ for Lars's decision.
 1. **Found and described:** the factory adds the source to Trade Credit Monitor's library: registers under topic
    `counterparty.existence`, other lists under `counterparty.company-name-lists`, with the licence.
 2. **Candidate:** it passes the rules above (licence, no individuals, size).
-3. **Built:** importer and test with a small fixture, in a pull request Lars approves. The record count is checked
-   against the publisher's own figure.
+3. **Built:** a settings file `sources/<code>.json` ([sources.md](sources.md)), written after opening the file itself
+   (columns, individuals, licence), in a pull request Lars approves. Only unusual sources need an importer in code.
+   The record count is checked against the publisher's own figure.
 4. **Live:** added to the table below (lists) or `COUNTRIES.md` (registers), and to the import schedule in
    `vercel.json`. `/v1/coverage` then lists it.
 

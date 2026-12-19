@@ -25,7 +25,7 @@ const ru = require('../lib/bulk/ru');
 const md = require('../lib/bulk/md');
 const ro = require('../lib/bulk/ro');
 const lu = require('../lib/bulk/lu');
-const usia = require('../lib/bulk/usia');
+const generic = require('../lib/bulk/generic');
 const lists = require('../lib/lists');
 
 const DAY = 86400000;
@@ -280,7 +280,15 @@ async function brazilFile(fetchFn, asOfIso, name) {
   throw new Error(`${name} not found in the last three monthly folders of the Receita Federal share`);
 }
 
+// Registers with a settings file (sources/<code>.json, kind "register"): /api/bulk-import?country=<CODE>.
+const generalRegister = (s) => async (fetchFn) => {
+  const builder = index.createBuilder();
+  const info = await generic.run(fetchFn, s, (x) => builder.add(x));
+  return { builder, source: info };
+};
+
 const IMPORTERS = {
+  ...Object.fromEntries(generic.load().filter((s) => s.kind === 'register').map((s) => [s.code.toUpperCase().replace(/-/g, ''), generalRegister(s)])),
   // Cyprus: file names change every month (organisations_103.csv ...), so find them on the dataset page.
   CY: async (fetchFn) => {
     // The page may give relative links (/sites/default/files/...); the DCAT feed is the fallback.
@@ -514,16 +522,6 @@ const IMPORTERS = {
     const builder = index.createBuilder({ sBuckets: 1024 });
     await ar.addFile(zip.text(fetchFn, zips[0].url, csv), (r) => builder.add(r));
     return { builder, source: { url: zips[0].url, file: csv.name, modified: zips[0].modified } };
-  },
-  // Iowa: Secretary of State active business entities (Iowa Data Hub, CC BY 4.0). The rows.csv address sends a ZIP
-  // (about 106 MB) with no Range support, so it is read whole into memory.
-  USIA: async (fetchFn) => {
-    const buf = await zip.fetchWhole(fetchFn, usia.URL, 250e6);
-    const csv = zip.entriesFromBuffer(buf).find((e) => /\.csv$/i.test(e.name));
-    if (!csv) throw new Error('No CSV inside the Iowa download');
-    const builder = index.createBuilder();
-    await usia.addFile(zip.textFromBuffer(buf, csv), (x) => builder.add(x));
-    return { builder, source: { url: usia.URL, file: csv.name, bytes: buf.length } };
   },
   // Canada: Corporations Canada federal corporations (daily CSVs, Open Government Licence - Canada).
   CA: async (fetchFn) => {

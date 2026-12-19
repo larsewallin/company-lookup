@@ -4,9 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const zlib = require('node:zlib');
 const lists = require('../lib/lists');
-const fdic = require('../lib/lists/fdic');
-const ncua = require('../lib/lists/ncua');
-const usia = require('../lib/bulk/usia');
+const generic = require('../lib/bulk/generic');
+const S = Object.fromEntries(generic.load().map((s) => [s.code, s]));
 const index = require('../lib/bulk/index');
 const { createImport } = require('../api/bulk-import');
 const { createHandlers } = require('../lib/handlers');
@@ -51,39 +50,58 @@ const fdicRoute = () => ({ 'api.fdic.gov/banks/institutions': (url) => {
   return json(200, { meta: { total: FDIC_ROWS.length }, data: offset ? [] : FDIC_ROWS.map((d) => ({ data: d })) });
 } });
 
-test('FDIC list: active institutions as list records with certificate number, LEI and website', async () => {
-  const got = []; const info = await fdic.importAll(async (u) => fdicRoute()['api.fdic.gov/banks/institutions'](u), (r) => got.push(r));
-  assert.equal(info.count, 2);
-  assert.deepEqual(got.map((r) => [r.number, r.lei, r.incorporated, r.city]), [['3511', 'KB1H1DSPRFMYMCUFXT09', '1870-01-01', 'Sioux Falls, SD'], ['10004', null, '1910-01-20', 'Markesan, WI']]);
-  assert.equal(got[0].registered_address, '3201 N 4th Ave, Sioux Falls SD 57104');
-});
-
-test('NCUA list: header found after title rows; charter numbers kept, credit union type named', async () => {
-  async function* rows() {
-    yield ['Federally insured credit unions'];
-    yield ['Charter number', 'Year and quarter', 'Credit Union name', 'Street \n(Mailing address)', 'City \n(Mailing address)', 'State (Mailing address)', 'Zip code (Mailing address)', 'Credit Union type', 'NCUA region', 'Low-income designation', 'Members', 'Total assets'];
-    yield ['1', '2026.3', 'MORRIS SHEPPARD TEXARKANA', '419 W 4TH ST', 'TEXARKANA', 'TX', '75501', 'FCU', '2', 'Yes', '1244', '13632539'];
-    yield ['', '', '', '', '', '', '', '', '', '', '', ''];
+test('Settings files: every source passes the checks and has a monthly import in vercel.json', () => {
+  const crons = require('../vercel.json').crons.map((c) => c.path);
+  for (const s of generic.load()) {
+    const path = s.kind === 'list' ? `/api/bulk-import?list=${s.code}` : `/api/bulk-import?country=${s.code.toUpperCase().replace(/-/g, '')}`;
+    assert.ok(crons.includes(path), `${s.code}: no cron for ${path}`);
   }
-  const got = []; const n = await ncua.addRows(rows(), (r) => got.push(r));
-  assert.equal(n, 1);
-  assert.equal(got[0].number, '1');
-  assert.equal(got[0].legal_form, 'Federal credit union');
-  assert.equal(got[0].registered_address, '419 W 4TH ST, TEXARKANA TX 75501');
-  assert.deepEqual(got[0].extra[2], ['Members', '1,244']);
+  assert.deepEqual(generic.load().map((s) => `${s.code}.json`).sort(), generic.filesInFolder(), 'sources/index.js lists every settings file');
+  assert.throws(() => generic.check({ ...S['us-fdic-banks'], names_individuals: true }), /names_individuals must be false/);
+  assert.throws(() => generic.check({ ...S['us-fdic-banks'], names_individuals: undefined }), /names_individuals must be false/);
+  assert.throws(() => generic.check({ ...S['us-fdic-banks'], category: '' }), /needs a category/);
 });
 
-test('Iowa register: rows parsed by header name; registered agents left out', async () => {
+test('General importer, JSON pages (FDIC): records with certificate number, LEI, website and dates', async () => {
+  const got = []; const info = await generic.run(async (u) => fdicRoute()['api.fdic.gov/banks/institutions'](u), { ...S['us-fdic-banks'], expected_min: 1 }, (r) => got.push(r));
+  assert.equal(info.count, 2);
+  assert.deepEqual(got.map((r) => [r.number, r.lei || null, r.incorporated, r.city]), [['3511', 'KB1H1DSPRFMYMCUFXT09', '1870-01-01', 'Sioux Falls, SD'], ['10004', null, '1910-01-20', 'Markesan, WI']]);
+  assert.equal(got[0].registered_address, '3201 N 4th Ave, Sioux Falls SD 57104');
+  assert.deepEqual(got[0].extra[0], ['FDIC certificate', '3511']);
+  await assert.rejects(generic.run(async (u) => fdicRoute()['api.fdic.gov/banks/institutions'](u), S['us-fdic-banks'], () => {}), /Only 2 records \(expected at least 3500\)/);
+});
+
+test('General importer, rows (NCUA): header found after title rows; blank rows skipped; codes mapped', () => {
+  const header = ['Charter number', 'Year and quarter', 'Credit Union name', 'Street \n(Mailing address)', 'City \n(Mailing address)', 'State (Mailing address)', 'Zip code (Mailing address)', 'Credit Union type', 'NCUA region', 'Low-income designation', 'Members', 'Total assets'];
+  const make = generic.reader(header);
+  const s = S['us-ncua-credit-unions'];
+  const x = generic.toRecord(s, make(['1', '2026.3', 'MORRIS SHEPPARD TEXARKANA', '419 W 4TH ST', 'TEXARKANA', 'TX', '75501', 'FCU', '2', 'Yes', '1244', '13632539']));
+  assert.equal(x.number, '1');
+  assert.equal(x.legal_form, 'Federal credit union');
+  assert.equal(x.registered_address, '419 W 4TH ST, TEXARKANA TX 75501');
+  assert.deepEqual(x.extra[2], ['Members', '1,244']);
+  assert.equal(generic.toRecord(s, make(['', '', '', '', '', '', '', '', '', '', '', ''])), null);
+});
+
+test('General importer, CSV in a ZIP (Iowa register): columns by name; registered agents never read', async () => {
   const csv = 'corp_number,legal_name,corporation_type,effective_date,registered_agent,ra_address_1,ra_address_2,ra_city,ra_state,ra_zip,ra_latitude,ra_longitude,ra_location,home_office,ho_address_1,ho_address_2,ho_city,ho_state,ho_zip,ho_country,ho_latitude,ho_longitude,ho_location\n'
     + '662502,!MPACT LTD CO,34 - DOMESTIC LIMITED LIABILITY COMPANY,2021-03-26,ROB VILLARS,312 CARTER ST,,SHENANDOAH,IA,51601,40.7,-95.3,POINT(-95.3 40.7),,312 EAST CARTER STREET,,SHENANDOAH,IA,51601,USA,40.7,-95.3,POINT(-95.3 40.7)\n';
-  const got = []; await usia.addFile((async function* () { yield csv; })(), (r) => got.push(r));
-  assert.equal(got.length, 1);
-  assert.deepEqual(got[0], { number: '662502', name: '!MPACT LTD CO', legal_form: 'Domestic limited liability company', status: 'active', status_label: 'Active',
-    incorporated: '2021-03-26', registered_address: '312 EAST CARTER STREET, SHENANDOAH IA 51601', city: 'SHENANDOAH, IA' });
-  assert.ok(!JSON.stringify(got[0]).includes('VILLARS'), 'no registered agent');
+  // A stored (uncompressed) ZIP with one entry.
+  const name = Buffer.from('rows.csv'); const data = Buffer.from(csv);
+  const crc = zlib.crc32 ? zlib.crc32(data) : 0;
+  const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50, 0); local.writeUInt32LE(crc, 14); local.writeUInt32LE(data.length, 18); local.writeUInt32LE(data.length, 22); local.writeUInt16LE(name.length, 26);
+  const cd = Buffer.alloc(46); cd.writeUInt32LE(0x02014b50, 0); cd.writeUInt32LE(crc, 16); cd.writeUInt32LE(data.length, 20); cd.writeUInt32LE(data.length, 24); cd.writeUInt16LE(name.length, 28); cd.writeUInt32LE(0, 42);
+  const cdOff = local.length + name.length + data.length; const cdLen = cd.length + name.length;
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(cdLen, 12); end.writeUInt32LE(cdOff, 16);
+  const file = Buffer.concat([local, name, data, cd, name, end]);
+  const fetchFn = async () => ({ ok: true, status: 200, headers: { get: () => String(file.length) }, arrayBuffer: async () => file });
+  const got = []; await generic.run(fetchFn, { ...S.usia, expected_min: 1 }, (r) => got.push(r));
+  assert.deepEqual(got, [{ number: '662502', name: '!MPACT LTD CO', status: 'active', status_label: 'Active', legal_form: 'Domestic limited liability company',
+    incorporated: '2021-03-26', registered_address: '312 EAST CARTER STREET, SHENANDOAH IA 51601', city: 'SHENANDOAH, IA' }]);
 });
 
 test('List import: ?list=us-fdic-banks builds lists/us-fdic-banks/; search, card and ids work', async () => {
+  S['us-fdic-banks'].expected_min = 1; // the fixture has 2 banks
   const b = fakeBlob(fdicRoute());
   const res = mres();
   await createImport({ fetchFn: b.fetchFn, blobFetch: b.fetchFn, env: ENV, now: b.now })({ query: { list: 'us-fdic-banks' } }, res);
@@ -128,6 +146,7 @@ test('List import: ?list=us-fdic-banks builds lists/us-fdic-banks/; search, card
 });
 
 test('List record that prints an LEI opens the legal entity card, which lists it under listed_in', async () => {
+  S['us-fdic-banks'].expected_min = 1;
   const LEI = 'KB1H1DSPRFMYMCUFXT09';
   const gleifRecord = { data: { id: LEI, attributes: { lei: LEI, entity: { legalName: { name: 'Wells Fargo Bank, National Association' }, legalAddress: { addressLines: ['101 N Phillips Ave'], city: 'Sioux Falls', region: 'US-SD', country: 'US', postalCode: '57104' }, headquartersAddress: { addressLines: ['101 N Phillips Ave'], city: 'Sioux Falls', country: 'US' }, status: 'ACTIVE', legalForm: { id: 'XXXX' }, otherNames: [] }, registration: { status: 'ISSUED' } }, relationships: {} } };
   const b = fakeBlob({ ...fdicRoute(), [`api.gleif.org/api/v1/lei-records/${LEI}`]: (u) => (/(direct|ultimate)-(parent|children)|relationship/.test(u) ? json(404, {}) : json(200, gleifRecord)) });

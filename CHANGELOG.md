@@ -10,6 +10,7 @@ Changes to the HTTP API, the MCP server and the library. The `/v1/` contract is 
 - US: Iowa Secretary of State active business entities (354,368, CC BY 4.0), a monthly hosted index read by the US adapter (ids `us:ia-<corp number>`). The US now covers 7 of 50 states plus SEC filers.
 - Colorado cards show the disclaimer the data.colorado.gov terms require.
 - Lookup page: list results and "Listed in" on the card.
+- The general importer: a register or list that is a plain CSV, Excel file or JSON API is added with one settings file, `sources/<code>.json` ([docs/sources.md](docs/sources.md)), and no code. FDIC, NCUA and Iowa use it.
 
 ## 2026-12-13: shared company name key
 
